@@ -7146,36 +7146,55 @@ end
 -- 则请求删除。邮件附件领取动作单独保留，避免在没有邮件逐条状态证据时盲领。
 local function RunMailMaintenance_11_16()
     local mailList = SL:GetMetaValue("MAIL_LIST")
-    if type(mailList) ~= "table" then
-        mailList = {}
+
+    if not mailList then
+        SL:RequestMailList()
+        return mailList, "list_missing"
     end
 
-    SL:RequestMailList()
+    if next(mailList) == nil then
+        SL:RequestMailList()
+        return mailList, "list_empty"
+    end
+
+    local foundClaimable = false
+    for _, mail in pairs(mailList) do
+        if mail and mail.sItem and #mail.sItem > 0
+            and mail.btRecvFlag == 0 then
+            foundClaimable = true
+            break
+        end
+    end
+
+    if foundClaimable then
+        SL:RequestGetAllMailItems()
+        return mailList, "claim_requested"
+    end
 
     if SL:GetMetaValue("MAIL_HAVE_DEL_ITEM") then
         SL:RequestDelReadMail()
+        SL:RequestMailList()
+        return mailList, "delete_and_refresh"
     end
 
-    return mailList
+    return mailList, "no_action"
 end
 
 -- 苹果物品自动使用：通过物品名称索引和背包数量确认是否持有，
 -- 有库存时调用框架UseItemByIndex。无库存时不发起使用请求。
 local function TryUseAppleItem_11_16()
-    local itemIndex = tonumber(
-        SL:GetMetaValue("ITEM_INDEX_BY_NAME", "苹果")
-    )
+    local itemIndex = SL:GetMetaValue("ITEM_INDEX_BY_NAME", "苹果")
     if not itemIndex then
-        return false
+        return false, "index_missing", 0
     end
 
-    local count = tonumber(SL:GetMetaValue("ITEM_COUNT", itemIndex)) or 0
+    local count = tonumber(SL:GetMetaValue("ITEM_COUNT", "苹果")) or 0
     if count <= 0 then
-        return false
+        return false, "count_zero", count
     end
 
     SL:UseItemByIndex(itemIndex)
-    return true
+    return true, "use_requested", count
 end
 
 -- 金币余额读取：使用MoneyProxy官方接口，和本版root/52/23调用序列一致。
