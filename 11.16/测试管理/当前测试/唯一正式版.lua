@@ -2093,8 +2093,7 @@ local function DiuItems(mode)
             0,
             0,
             candidate.name,
-            string.len(candidate.name),
-            candidate.name
+            string.len(candidate.name)
         )
         sentCount = sentCount + 1
         groundItemCount = groundItemCount + 1
@@ -4925,38 +4924,61 @@ end
 
 
 -- ============================================================================
--- 11.16 root/52/5：按钮toggle状态同步回调（51条指令，2个显式参数，10项捕获）
+-- 11.16 root/52/5：按钮toggle状态同步回调（51条物理指令，2个显式参数，4项upvalue）
 -- ============================================================================
--- 常量及参数形态与11.9同职责回调一致：按buttonKey遍历按钮配置组，
--- 写入buttonConfig.toggled，并同步更新对应GUI按钮的标题与红/白颜色。
--- 11.16原型的10个原始捕获槽尚未全部闭合；这里先恢复可确认的业务主体，
--- 将按钮配置组和主界面按钮映射作为显式依赖传入，不伪造H[0..9]槽位顺序。
-local function MakeButtonToggleStateSync_11_16(buttonGroups, mainLeftBottom)
+-- 原始捕获顺序：H[0]=第一组按钮配置表；H[1]=第二组按钮配置表；
+-- H[2]=第三组按钮配置表；H[3]=MainLeftBottom.b按钮映射表。
+-- 外层工厂仅用于在可读Lua源码中重建词法捕获；返回的内层函数才对应root/52/5，
+-- 其真实参数为(buttonKey, toggled)，并分别捕获上述四个对象。
+local function MakeButtonToggleStateSync_11_16(
+    firstGroup,
+    secondGroup,
+    thirdGroup,
+    visibleItems
+)
     return function(buttonKey, toggled)
+        -- 原始槽2–6：每次调用时用三个捕获数组构造外层遍历表。
+        local buttonGroups = { firstGroup, secondGroup, thirdGroup }
+        local matchedConfig
+
+        -- 原始槽7–21：先遍历三组，再遍历每组配置。
+        -- 命中时写入toggled并保存当前配置，但不提前退出；
+        -- 若同一key重复出现，最后一次匹配的配置留在matchedConfig中。
         for _, buttonGroup in ipairs(buttonGroups) do
             for _, buttonConfig in ipairs(buttonGroup) do
                 if buttonConfig.key == buttonKey then
+                    matchedConfig = buttonConfig
                     buttonConfig.toggled = toggled
-
-                    local visibleItems = mainLeftBottom.b
-                    local button = visibleItems[buttonKey]
-                    if button then
-                        GUI:Button_setTitleText(
-                            button,
-                            toggled and buttonConfig.toggle or buttonConfig.name
-                        )
-                        GUI:Button_setTitleColor(
-                            button,
-                            toggled and "#ff0000" or "#ffffff"
-                        )
-                    end
-                    return
                 end
             end
         end
+
+        -- 原始槽22–30：按钮、匹配配置、toggle文案三项检查。
+        -- H[3]本身就是MainLeftBottom.b，不再额外访问.b。
+        local button = visibleItems[buttonKey]
+        if not button then
+            return
+        end
+        if not matchedConfig then
+            return
+        end
+        if not matchedConfig.toggle then
+            return
+        end
+
+        -- 原始槽31–40：GUI:Button_setTitleText(button, title)。
+        GUI:Button_setTitleText(
+            button,
+            toggled and matchedConfig.toggle or matchedConfig.name
+        )
+
+        -- 原始槽41–50：GUI:Button_setTitleColor(button, color)。
+        GUI:Button_setTitleColor(
+            button,
+            toggled and "#ff0000" or "#ffffff"
+        )
     end
 end
-
 
 
 -- ============================================================================
@@ -6574,6 +6596,13 @@ local function BuildMainLeftBottomCallbackMap_11_16(context)
         return SL:Schedule(callback, interval)
     end
     local callbackMap = {}
+    -- root/52/5：按原始51槽恢复四项捕获，供停止脚本复位拾取/丢弃按钮。
+    local syncButtonToggle = MakeButtonToggleStateSync_11_16(
+        context.buttonGroup1,
+        context.buttonGroup2,
+        context.buttonGroup3,
+        visibleItems
+    )
 
     callbackMap.settingbut = closure_root_52_4
     callbackMap.newzone = make_helper_root_52_20(NewZoneFeature)
@@ -6642,23 +6671,6 @@ local function BuildMainLeftBottomCallbackMap_11_16(context)
         timerState, ShowLocalNoticeByType, BuyStoreItem, nil
     )
     callbackMap.stopallbut = function()
-        local syncButtonToggle = function(key, enabled)
-            local cfg = moduleState.buttonConfigByKey
-                and moduleState.buttonConfigByKey[key]
-            if cfg then cfg.toggled = enabled end
-            local button = visibleItems[key]
-            if button then
-                local config = cfg
-                if config then
-                    GUI:Button_setTitleText(
-                        button, enabled and config.toggle or config.name
-                    )
-                end
-                GUI:Button_setTitleColor(
-                    button, enabled and "#ff0000" or "#ffffff"
-                )
-            end
-        end
         return helper_root_52_24(
             timerState,
             timerState,
@@ -7012,6 +7024,9 @@ local function doInit_PlainButtons()
         moduleState = MainLeftBottom,
         mainPanelState = MainLeftBottom.a,
         visibleItems = MainLeftBottom.b,
+        buttonGroup1 = group1,
+        buttonGroup2 = group2,
+        buttonGroup3 = group3,
         resourceWindowHandler = resourceWindowHandler,
     })
 
