@@ -3822,13 +3822,21 @@ end
 -- 合成定位名；由root/52/32工厂捕获callbackMap、buttonConfig、button后创建点击闭包；先按配置key分发回调；
 -- 只有回调明确返回false才中止；无toggle配置则直接返回，否则切换标题/颜色。
 -- ============================================================================
+-- FIX003诊断专用：将信息发到游戏聊天框，避免依赖游戏外日志窗口。
+local function FIX003Diag(message)
+    SL:SendSystemMsgToChat({
+        Msg = "[FIX003] " .. tostring(message),
+        FColor = 154,
+        BColor = 255,
+    })
+end
+
 local function helper_root_52_32_0(callbackMap, buttonConfig, button)
     return function()
         local callback = callbackMap[buttonConfig.key]
         if buttonConfig.key == "diuqibut" then
-            PrintLog(
-                "[FIX003-DIAG] DIUQI_CLICK_DISPATCH"
-                    .. " callback=" .. tostring(callback)
+            FIX003Diag(
+                "DIUQI_CLICK_DISPATCH callback=" .. tostring(callback)
                     .. " button=" .. tostring(button)
                     .. " map=" .. tostring(callbackMap)
             )
@@ -4607,9 +4615,8 @@ local function MakeDropMode2ButtonHandler_11_16(
     buttonItems
 )
     return function()
-        printLog(
-            "[FIX003-DIAG] MODE2_ENTER"
-                .. " buttonItems=" .. tostring(buttonItems)
+        FIX003Diag(
+            "MODE2_ENTER buttonItems=" .. tostring(buttonItems)
                 .. " dropallbut=" .. tostring(buttonItems and buttonItems.dropallbut)
                 .. " dropMode=" .. tostring(timerState.dropMode)
                 .. " dropTimer=" .. tostring(timerState.dropTimer)
@@ -4634,17 +4641,16 @@ local function MakeDropMode2ButtonHandler_11_16(
         end
 
         local button = buttonItems and buttonItems.dropallbut
-        printLog(
-            "[FIX003-DIAG] RESET_TARGET"
-                .. " button=" .. tostring(button)
+        FIX003Diag(
+            "RESET_TARGET button=" .. tostring(button)
                 .. " table=" .. tostring(buttonItems)
         )
         if button then
             GUI.Button_setTitleText(button, "开丢全部")
             GUI.Button_setTitleColor(button, "#ffffff")
-            printLog("[FIX003-DIAG] RESET_CALLS_DONE")
+            FIX003Diag("RESET_CALLS_DONE")
         else
-            printLog("[FIX003-DIAG] RESET_SKIPPED_NO_BUTTON")
+            FIX003Diag("RESET_SKIPPED_NO_BUTTON")
         end
     end
 end
