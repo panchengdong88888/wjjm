@@ -4624,6 +4624,15 @@ local function MakeDropMode2ButtonHandler_11_16(
             GUI:Button_setTitleText(button, "开丢全部")
             GUI:Button_setTitleColor(button, "#ffffff")
         end
+
+        -- “开丢全部”是独立按钮，不在三组普通按钮配置数组中。
+        -- 切回“开丢弃”时必须同时复位独立按钮的配置状态，
+        -- 否则下一次点击“开丢全部”会把旧的true翻成false，视觉上仍是白色。
+        local dropAllConfig = MainLeftBottom.buttonConfigByKey
+            and MainLeftBottom.buttonConfigByKey.dropallbut
+        if dropAllConfig then
+            dropAllConfig.toggled = false
+        end
     end
 end
 
