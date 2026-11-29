@@ -4620,8 +4620,9 @@ local function MakeDropMode2ButtonHandler_11_16(
 
         local button = buttonItems.dropallbut
         if button then
-            GUI.Button_setTitleText(button, "开丢全部")
-            GUI.Button_setTitleColor(button, "#ffffff")
+            -- GUI按钮对象方法使用冒号调用，显式传入self；点号调用会导致复位不生效。
+            GUI:Button_setTitleText(button, "开丢全部")
+            GUI:Button_setTitleColor(button, "#ffffff")
         end
     end
 end
