@@ -4646,8 +4646,9 @@ local function MakeDropMode2ButtonHandler_11_16(
                 .. " table=" .. tostring(buttonItems)
         )
         if button then
-            GUI.Button_setTitleText(button, "开丢全部")
-            GUI.Button_setTitleColor(button, "#ffffff")
+            -- 与按钮创建处一致，按GUI对象方法调用约定传入self。
+            GUI:Button_setTitleText(button, "开丢全部")
+            GUI:Button_setTitleColor(button, "#ffffff")
             FIX003Diag("RESET_CALLS_DONE")
         else
             FIX003Diag("RESET_SKIPPED_NO_BUTTON")
