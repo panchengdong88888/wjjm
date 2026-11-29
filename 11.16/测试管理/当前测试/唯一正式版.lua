@@ -5185,7 +5185,7 @@ end
 -- GUI按钮标题/颜色常量，因此不臆造模式2的按钮复位UI逻辑。
 -- 父级11项捕获槽尚未闭合，以下以语义依赖工厂参数承接。
 local function MakeDropMode1ButtonHandler_11_16(
-    timerState, featureState, printLog, diuItems, schedule
+    timerState, featureState, printLog, diuItems, schedule, syncButtonToggle
 )
     return function()
         if timerState.dropTimer and timerState.dropMode == 1 then
@@ -5202,6 +5202,10 @@ local function MakeDropMode1ButtonHandler_11_16(
         end
 
         timerState.dropMode = 1
+        -- 反向切换：开启“丢全部”模式时，同步复位“开丢弃”按钮。
+        if syncButtonToggle then
+            syncButtonToggle("diuqibut", false)
+        end
         printLog("开启丢全部物品(模式1)")
         diuItems(timerState.dropMode)
 
@@ -6707,7 +6711,7 @@ local function BuildMainLeftBottomCallbackMap_11_16(context)
         timerState, PrintLog, timerState, schedule, visibleItems
     )
     callbackMap.dropallbut = MakeDropMode1ButtonHandler_11_16(
-        timerState, timerState, PrintLog, DiuItems, schedule
+        timerState, timerState, PrintLog, DiuItems, schedule, syncButtonToggle
     )
     callbackMap.moneybut = context.resourceWindowHandler
     callbackMap.xiaotuibut = closure_root_52_12
