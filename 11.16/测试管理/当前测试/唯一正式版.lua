@@ -1337,7 +1337,7 @@ end
 -- 业务体参考11.2与11.9两份已恢复旧版源码；两版函数主体一致，且11.16 root/7的26项常量与其快捷栏/背包操作常量集合对应。
 -- 采用跨版本业务复用恢复，不宣称逐条反汇编还原；本版133条指令尚未逐槽核验。未证实的宿主方法语义不作扩展解释。
 local function MoveItemToQuickUse(itemIndex, targetPos)
-    -- PC1-PC14：分别取得QuickUseProxy与Bag代理。
+    -- root/7槽1–14：先按原版顺序取得QuickUseProxy与Bag代理。
     local quickUseProxy = global.Facade:retrieveProxy(
         global.ProxyTable.QuickUseProxy
     )
@@ -1345,34 +1345,33 @@ local function MoveItemToQuickUse(itemIndex, targetPos)
         global.ProxyTable.Bag
     )
 
-    -- PC15-PC21：任一代理缺失均返回false和固定提示。
-    if not quickUseProxy or not bagProxy then
+    -- root/7槽15–21：参数有效性检查；原版没有代理nil保护分支。
+    if not itemIndex or not targetPos then
         return false, "参数无效"
     end
 
-    -- PC22-PC30：检查目标位置范围[1, GetQuickUseSize()]。
+    -- root/7槽22–30：目标位置必须处于[1, GetQuickUseSize()]。
     local quickUseSize = quickUseProxy:GetQuickUseSize()
     if targetPos < 1 or targetPos > quickUseSize then
         return false, "目标位置超出范围"
     end
 
-    -- PC31-PC35：取得快捷栏数据，按pairs遍历位置与条目。
+    -- root/7槽31–35：取得快捷栏数据。
     local quickUseData = quickUseProxy:GetQuickUseData()
 
-    -- PC36-PC90：查找物品是否已经存在于快捷栏。
+    -- root/7槽36–90：若物品已在快捷栏，移动或交换位置。
     for position, quickUseEntry in pairs(quickUseData) do
         if quickUseEntry.Index == itemIndex then
-            -- PC42-PC46：物品已经处于目标位置。
+            -- root/7槽42–46：已经在目标位置也返回true；
+            -- 上层root/52/7据此停止尝试同组后续预设物品。
             if position == targetPos then
-                return false, "物品已在目标位置"
+                return true, "物品已在目标位置"
             end
 
-            -- PC47-PC49：读取目标位置当前条目。
             local targetEntry =
                 quickUseProxy:GetQucikUseDataByPos(targetPos)
 
-            -- PC50-PC54：先按原始调用顺序写回当前位置条目。
-            -- 第三个显式参数为true；其宿主含义未知，按原值保留。
+            -- root/7槽50–54：先按原版参数true写回当前条目。
             quickUseProxy:SetQuickUsePosData(
                 position,
                 quickUseEntry,
@@ -1380,7 +1379,7 @@ local function MoveItemToQuickUse(itemIndex, targetPos)
             )
 
             if targetEntry then
-                -- PC55-PC66：目标位置已有条目，执行双位置交换。
+                -- root/7槽55–66：目标位置已有条目，执行交换。
                 quickUseProxy:SetQuickUsePosData(
                     targetPos,
                     quickUseEntry,
@@ -1392,7 +1391,6 @@ local function MoveItemToQuickUse(itemIndex, targetPos)
                     false
                 )
 
-                -- PC67-PC74：返回成功状态及“交换”格式提示。
                 return true, string.format(
                     "快捷栏交换: %d ↔ %d",
                     position,
@@ -1400,11 +1398,11 @@ local function MoveItemToQuickUse(itemIndex, targetPos)
                 )
             end
 
-            -- PC75-PC88：目标位置无条目，写入目标位置并返回移动提示。
+            -- root/7槽75–88：目标位置为空，第三参数必须为false。
             quickUseProxy:SetQuickUsePosData(
                 targetPos,
                 quickUseEntry,
-                true
+                false
             )
             return true, string.format(
                 "快捷栏移动: %d → %d",
@@ -1414,21 +1412,19 @@ local function MoveItemToQuickUse(itemIndex, targetPos)
         end
     end
 
-    -- PC89-PC103：快捷栏中未找到该Index，转查背包。
+    -- root/7槽91–103：快捷栏中未找到，转查背包。
     local itemDataList =
         bagProxy:GetItemDataByItemIndex(itemIndex)
 
-    -- PC94-PC103：不仅检查返回值truthy，还调用next确认表非空。
     if not itemDataList or not next(itemDataList) then
         return false, "物品不存在"
     end
 
-    -- PC104-PC106：读取目标快捷栏位置原有条目。
+    -- root/7槽104–116：目标位置已有物品时，先移回背包。
     local targetEntry =
         quickUseProxy:GetQucikUseDataByPos(targetPos)
 
     if targetEntry then
-        -- PC107-PC116：目标位置原有条目时，按原始顺序写入并退回背包。
         quickUseProxy:SetQuickUsePosData(
             targetPos,
             targetEntry,
@@ -1437,8 +1433,7 @@ local function MoveItemToQuickUse(itemIndex, targetPos)
         bagProxy:addItemData(targetEntry)
     end
 
-    -- PC117-PC125：取返回表的第1项，按原始顺序删除并写入目标位置。
-    -- 保留itemDataList[1]，不擅自改写为.Index或MakeIndex。
+    -- root/7槽117–125：取背包结果表第1项，删除并放入快捷栏。
     local itemEntry = itemDataList[1]
     quickUseProxy:DelItemData(itemEntry)
     quickUseProxy:SetQuickUsePosData(
@@ -1447,7 +1442,7 @@ local function MoveItemToQuickUse(itemIndex, targetPos)
         false
     )
 
-    -- PC126-PC132：返回成功状态及背包移入快捷栏提示。
+    -- root/7槽126–132：返回成功及提示文本。
     return true, string.format(
         "已从背包移动到快捷栏位置%d",
         targetPos
@@ -4680,18 +4675,33 @@ end
 
 
 -- ============================================================
---  11.16 root/52/7：快捷栏预设物品批量放置（26条物理指令，0显式参数，1项捕获）
+--  11.16 root/52/7：快捷栏预设物品批量放置（26条物理指令，0参数，2项捕获）
 -- ============================================================
--- 父级root/52槽147创建childIndex=7闭包，捕获父级寄存器5中的names配置数组。
--- 每个配置项包含name与slot；从ITEM_INDEX_BY_NAME映射取得物品索引后调用全局MoveItemToQuickUse。
-local function MoveConfiguredQuickUseItems_11_16(names)
-    return function()
-        local itemIndexByName = SL:GetMetaValue("ITEM_INDEX_BY_NAME")
+-- 父级root/52槽135创建childIndex=7闭包：
+-- H[0]=当前快捷栏配置{slot,names}；H[1]=PrintLog。
+-- 每项名称通过SL:GetMetaValue("ITEM_INDEX_BY_NAME", itemName)查询索引；
+-- 放置函数返回的第二个值交给PrintLog，第一个值为true时结束本组回调。
+local function make_MoveConfiguredQuickUseItems_11_16(capturedUpvalues)
+    local quickUseConfig = capturedUpvalues[1]
+    local printLog = capturedUpvalues[2]
 
-        for _, itemConfig in ipairs(names) do
-            local itemIndex = itemIndexByName[itemConfig.name]
+    return function()
+        for _, itemName in ipairs(quickUseConfig.names) do
+            local itemIndex = SL:GetMetaValue(
+                "ITEM_INDEX_BY_NAME",
+                itemName
+            )
+
             if itemIndex then
-                MoveItemToQuickUse(itemIndex, itemConfig.slot)
+                local moveOK, moveMessage = MoveItemToQuickUse(
+                    itemIndex,
+                    quickUseConfig.slot
+                )
+                printLog(moveMessage)
+
+                if moveOK then
+                    return
+                end
             end
         end
     end
@@ -6866,6 +6876,35 @@ local function doInit_PlainButtons()
         return
     end
     MainLeftBottom._uiButtonsCreated = true
+
+    -- root/52槽101–142：四组快捷栏预设，按0.1秒递增错峰注册。
+    -- 配置对象本身作为root/52/7的H[0]捕获，PrintLog作为H[1]捕获。
+    local quickUseGroups = {
+        {
+            slot = 1,
+            names = { "永久回城石", "盟重回城石", "盟重传送石" },
+        },
+        {
+            slot = 2,
+            names = { "永久随机石", "随机传送石" },
+        },
+        {
+            slot = 3,
+            names = { "大陆传送石" },
+        },
+        {
+            slot = 4,
+            names = { "免战回城石" },
+        },
+    }
+
+    for groupIndex, quickUseConfig in ipairs(quickUseGroups) do
+        local quickUseCallback = make_MoveConfiguredQuickUseItems_11_16({
+            quickUseConfig,
+            PrintLog,
+        })
+        SL:ScheduleOnce(quickUseCallback, groupIndex * 0.1)
+    end
 
     -- 与正常整合版相同：按钮父节点是游戏UI顶层容器。
     local uiParent = GUI:Attach_UITop()
