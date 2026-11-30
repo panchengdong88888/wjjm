@@ -7159,14 +7159,11 @@ MainLeftBottom.doInit = doInit_PlainButtons
 
 -- 苹果商城购买：每秒回调计数，每5次触发一次检查；绑定元宝>=100且等级>39时购买1个苹果。
 -- 状态计数保存在root/52/23捕获的MainLeftBottom.a表中。
-local function TryBuyAppleItem_11_16(panelState, notify)
-    if type(panelState) ~= "table" then
-        return false, "panel_state_missing"
-    end
+local function TryBuyAppleItem_11_16(callbackState, notify)
+    callbackState = callbackState or MainLeftBottom.a
+    callbackState.appleBuyTick = (tonumber(callbackState.appleBuyTick) or 0) + 1
 
-    panelState.appleBuyTick = (tonumber(panelState.appleBuyTick) or 0) + 1
-
-    if panelState.appleBuyTick % 5 ~= 0 then
+    if callbackState.appleBuyTick % 5 ~= 0 then
         return false, "not_due"
     end
 
@@ -7270,18 +7267,18 @@ end
 
 -- 金币警告显示。控件对象由root/52主界面构建段创建；未创建时只返回余额，
 -- 不创建重复控件。隐藏条件沿用回调指令中的isHidden状态。
-local function UpdateGoldWarning_11_16(panelState, goldWarningBg)
+local function UpdateGoldWarning_11_16(moduleState, goldWarningBg)
     local gold = GetGoldAmount_11_16()
     local shouldShow = gold < 100000
-        and not (panelState and panelState.isHidden)
+        and not (moduleState and moduleState.isHidden)
 
     if goldWarningBg then
         GUI:setVisible(goldWarningBg, shouldShow)
     end
 
-    if panelState then
-        panelState.goldAmount = gold
-        panelState.goldWarningVisible = shouldShow
+    if moduleState then
+        moduleState.goldAmount = gold
+        moduleState.goldWarningVisible = shouldShow
     end
 
     return gold
@@ -7343,13 +7340,13 @@ end
 
 -- root/52/23槽749–795：苹果图与巡航状态控件可见性同步。
 -- 保留原版状态字段含义；苹果图处于运行状态且主界面未隐藏时显示苹果图背景。
-local function UpdateAppleCruiseStatusUI_11_16(panelState, appleMapBg, appleMapTxt, cruiseTxt)
-    if not panelState then
+local function UpdateAppleCruiseStatusUI_11_16(moduleState, appleMapBg, appleMapTxt, cruiseTxt)
+    if not moduleState then
         return
     end
 
-    local hidden = panelState.isHidden == true
-    local appleRunning = panelState.appleMapRunning == true
+    local hidden = moduleState.isHidden == true
+    local appleRunning = moduleState.appleMapRunning == true
     if appleMapBg then
         GUI:setVisible(appleMapBg, appleRunning and not hidden)
     end
@@ -7359,8 +7356,8 @@ local function UpdateAppleCruiseStatusUI_11_16(panelState, appleMapBg, appleMapT
     end
 
     if cruiseTxt then
-        GUI:setVisible(cruiseTxt, panelState.cruiseRunTimer ~= nil and not hidden)
-        if panelState.cruiseRunTimer then
+        GUI:setVisible(cruiseTxt, moduleState.cruiseRunTimer ~= nil and not hidden)
+        if moduleState.cruiseRunTimer then
             GUI:setPositionY(cruiseTxt, 160)
         else
             GUI:setPositionY(cruiseTxt, 110)
@@ -7395,9 +7392,7 @@ end
 -- 仅负责等级上限与12174数据请求；材料表遍历和12171打造由后续函数补齐，
 -- 不在材料配置结构未闭合时发起打造。
 local function RequestAncientSwordData_11_16(moduleState, now)
-    if type(moduleState) ~= "table" then
-        return false, "module_state_missing"
-    end
+    moduleState = moduleState or MainLeftBottom
     now = tonumber(now) or os.time()
 
     local swordData = moduleState.ancientSwordData
@@ -7629,11 +7624,11 @@ end
 -- root/52/23显示刷新辅助接线层（供恢复后的周期回调调用；不自行创建定时器）。
 -- 该包装只组合已恢复的显示函数；控件由调用方传入，避免重复创建UI。
 -- 不在这里猜测root/52/23的回调周期，也不擅自安装定时器。
-local function RefreshMainLeftBottomDisplay_11_16(moduleState, panelState, moneyProxy, controls)
+local function RefreshMainLeftBottomDisplay_11_16(moduleState, moneyProxy, controls)
     controls = controls or {}
 
     local gold = UpdateGoldWarning_11_16(
-        panelState,
+        moduleState,
         controls.goldWarnBg
     )
 
@@ -7646,7 +7641,7 @@ local function RefreshMainLeftBottomDisplay_11_16(moduleState, panelState, money
     )
 
     UpdateAppleCruiseStatusUI_11_16(
-        panelState,
+        moduleState,
         controls.appleMapBg,
         controls.appleMapTxt,
         controls.cruiseTxt
@@ -7666,14 +7661,13 @@ end
 -- 武器幸运、古剑解封与显示刷新。
 -- 称号升级、剑灵材料检查/12171打造及root/52父级Schedule真实接线仍未闭合；
 -- 本函数是恢复过程中的组合入口，不代表已经接入游戏运行时。
-local function ProcessMainLeftBottomMaintenance_11_16(moduleState, panelState, moneyProxy, controls)
-    if type(moduleState) ~= "table" or type(panelState) ~= "table" then
-        return nil, "state_missing"
-    end
+local function ProcessMainLeftBottomMaintenance_11_16(moduleState, moneyProxy, controls)
+    moduleState = moduleState or MainLeftBottom
     controls = controls or {}
 
+    local callbackState = MainLeftBottom.a or moduleState
     local applePurchaseOK, applePurchaseDetail =
-        TryBuyAppleItem_11_16(panelState, ShowLocalNoticeByType)
+        TryBuyAppleItem_11_16(callbackState, ShowLocalNoticeByType)
 
     local swordRequestOK, swordRequestStatus, swordLevel =
         RequestAncientSwordData_11_16(moduleState)
@@ -7707,7 +7701,6 @@ local function ProcessMainLeftBottomMaintenance_11_16(moduleState, panelState, m
 
     result.display = RefreshMainLeftBottomDisplay_11_16(
         moduleState,
-        panelState,
         moneyProxy,
         controls
     )
@@ -7715,15 +7708,15 @@ local function ProcessMainLeftBottomMaintenance_11_16(moduleState, panelState, m
     return result
 end
 
--- root/52/23周期回调函数属性。这里只定义函数，不注册SL:Schedule。
--- 本测试副本仅完成双状态参数拆分，绝不启动完整周期业务回调。
+-- root/52/23周期回调的运行时入口。
+-- 父级root/52槽153–162已确认SL:Schedule(callback, 1)；将可恢复业务组合
+-- 挂到doInit使用的共享状态表，避免在doInit定义点之前引用后声明的局部函数。
 MainLeftBottom.a.root52_23Callback = function()
     return ProcessMainLeftBottomMaintenance_11_16(
-        root52ModuleState,
         MainLeftBottom.a,
         nil,
         {
-            goldWarnBg = MainLeftBottom.a.goldWarnBg,
+            goldWarningBg = MainLeftBottom.a.goldWarnBg,
             infoGoldTxt = MainLeftBottom.a.infoGoldTxt,
             infoYuanbaoTxt = MainLeftBottom.a.infoYuanbaoTxt,
             infoPowerTxt = MainLeftBottom.a.infoPowerTxt,
