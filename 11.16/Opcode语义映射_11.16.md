@@ -1225,7 +1225,7 @@ Opcode 204/393为方法receiver与成员准备；Opcode 209/128分别执行有�
 
 ## 2026-11-21：root/52/14 OnLuaMessage包装回调指令语义与恢复
 
-本原型174槽、6个显式参数、3个upvalue。父root/52槽465以Opcode178创建childIndex=14，槽466/467为Opcode132捕获父H[3]/H[0]，槽468为Opcode243捕获父N[15]。父H[3]=MainLeftBottom，父H[0]=PrintLog，父N[15]=原SL.NetworkUtil.OnLuaMessage处理器。
+本原型174槽、6个显式参数、3个upvalue。父root/52槽465以Opcode178创建childIndex=14，槽466/467为Opcode132捕获父H[3]/H[0]，槽468为Opcode243捕获父N[15]。父H[3]=root槽42创建的独立root52ModuleState，父H[0]=PrintLog，父N[15]=原SL.NetworkUtil.OnLuaMessage处理器。此前将父H[3]写作MainLeftBottom的说明已由root槽1–5、31–42及root/52捕获映射交叉核验后撤销；详见《root52剑灵状态表归属复核_2026-11-30.md》。
 
 本段使用的分派器语义：Opcode143/294为常量/寄存器相等条件跳过；Opcode60/325/358/366/289为真值条件跳过；Opcode388为跳转；Opcode314/386分别收集调用的多返回值；Opcode376为无返回值调用；Opcode184为调用并收集多返回值；Opcode167/404为减法；Opcode373/77为小于等于条件跳过；Opcode120为条件成立时寄存器复制、否则跳过下一槽；Opcode202为调用并直接返回；Opcode266融合三次寄存器复制；Opcode354按寄存器区间返回。融合消费的物理槽不再独立分派。
 
