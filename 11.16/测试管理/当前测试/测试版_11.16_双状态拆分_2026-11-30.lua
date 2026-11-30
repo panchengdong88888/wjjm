@@ -6208,7 +6208,8 @@ end
 -- 11.16 root/52/14：NetworkUtil.OnLuaMessage包装回调（174个物理槽位，6个显式参数，3个upvalue）。
 -- root/52槽465创建childIndex=14；槽466/467分别从父H[3]/H[0]捕获，
 -- 槽468从父局部寄存器N[15]捕获。
--- root/52 H[3]=MainLeftBottom，H[0]=PrintLog；父N[15]是原SL.NetworkUtil.OnLuaMessage处理器。
+-- root/52 H[3]来自root槽42创建的独立root52ModuleState，H[0]为PrintLog；
+-- 父N[15]是原SL.NetworkUtil.OnLuaMessage处理器。注意：旧核验文档中将H[3]写作MainLeftBottom的映射有误。
 -- 原始局部函数符号名未知，make_helper_root_52_14为原型路径合成定位名。
 local function make_helper_root_52_14(capturedModuleState, capturedPrintLog, originalOnLuaMessage)
     return function(arg0, messageId, arg2, arg3, arg4, payload)
