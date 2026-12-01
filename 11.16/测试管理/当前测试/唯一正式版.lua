@@ -7158,7 +7158,7 @@ end
 MainLeftBottom.doInit = doInit_PlainButtons
 
 -- 苹果商城购买：每秒回调计数，每5次触发一次检查；绑定元宝>=100且等级>39时购买1个苹果。
--- 状态计数保存在root/52/23捕获的MainLeftBottom.a表中。
+-- 状态计数保存在root/52/23的H[0]界面状态表MainLeftBottom.a中。
 local function TryBuyAppleItem_11_16(callbackState, notify)
     callbackState = callbackState or MainLeftBottom.a
     callbackState.appleBuyTick = (tonumber(callbackState.appleBuyTick) or 0) + 1
@@ -7392,7 +7392,7 @@ end
 -- 仅负责等级上限与12174数据请求；材料表遍历和12171打造由后续函数补齐，
 -- 不在材料配置结构未闭合时发起打造。
 local function RequestAncientSwordData_11_16(moduleState, now)
-    moduleState = moduleState or MainLeftBottom
+    moduleState = moduleState or root52ModuleState
     now = tonumber(now) or os.time()
 
     local swordData = moduleState.ancientSwordData
@@ -7624,11 +7624,11 @@ end
 -- root/52/23显示刷新辅助接线层（供恢复后的周期回调调用；不自行创建定时器）。
 -- 该包装只组合已恢复的显示函数；控件由调用方传入，避免重复创建UI。
 -- 不在这里猜测root/52/23的回调周期，也不擅自安装定时器。
-local function RefreshMainLeftBottomDisplay_11_16(moduleState, moneyProxy, controls)
+local function RefreshMainLeftBottomDisplay_11_16(moduleState, panelState, moneyProxy, controls)
     controls = controls or {}
 
     local gold = UpdateGoldWarning_11_16(
-        moduleState,
+        panelState,
         controls.goldWarnBg
     )
 
@@ -7641,7 +7641,7 @@ local function RefreshMainLeftBottomDisplay_11_16(moduleState, moneyProxy, contr
     )
 
     UpdateAppleCruiseStatusUI_11_16(
-        moduleState,
+        panelState,
         controls.appleMapBg,
         controls.appleMapTxt,
         controls.cruiseTxt
@@ -7661,13 +7661,12 @@ end
 -- 武器幸运、古剑解封与显示刷新。
 -- 称号升级、剑灵材料检查/12171打造及root/52父级Schedule真实接线仍未闭合；
 -- 本函数是恢复过程中的组合入口，不代表已经接入游戏运行时。
-local function ProcessMainLeftBottomMaintenance_11_16(moduleState, moneyProxy, controls)
-    moduleState = moduleState or MainLeftBottom
+local function ProcessMainLeftBottomMaintenance_11_16(moduleState, panelState, moneyProxy, controls)
+    moduleState = moduleState or root52ModuleState
+    panelState = panelState or MainLeftBottom.a
     controls = controls or {}
-
-    local callbackState = MainLeftBottom.a or moduleState
     local applePurchaseOK, applePurchaseDetail =
-        TryBuyAppleItem_11_16(callbackState, ShowLocalNoticeByType)
+        TryBuyAppleItem_11_16(panelState, ShowLocalNoticeByType)
 
     local swordRequestOK, swordRequestStatus, swordLevel =
         RequestAncientSwordData_11_16(moduleState)
@@ -7701,6 +7700,7 @@ local function ProcessMainLeftBottomMaintenance_11_16(moduleState, moneyProxy, c
 
     result.display = RefreshMainLeftBottomDisplay_11_16(
         moduleState,
+        panelState,
         moneyProxy,
         controls
     )
@@ -7713,10 +7713,11 @@ end
 -- 挂到doInit使用的共享状态表，避免在doInit定义点之前引用后声明的局部函数。
 MainLeftBottom.a.root52_23Callback = function()
     return ProcessMainLeftBottomMaintenance_11_16(
+        root52ModuleState,
         MainLeftBottom.a,
         nil,
         {
-            goldWarningBg = MainLeftBottom.a.goldWarnBg,
+            goldWarnBg = MainLeftBottom.a.goldWarnBg,
             infoGoldTxt = MainLeftBottom.a.infoGoldTxt,
             infoYuanbaoTxt = MainLeftBottom.a.infoYuanbaoTxt,
             infoPowerTxt = MainLeftBottom.a.infoPowerTxt,
