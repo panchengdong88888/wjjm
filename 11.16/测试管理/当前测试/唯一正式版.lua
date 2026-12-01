@@ -997,7 +997,8 @@ local function makeUseItemByIndex(randomTeleportItemNames)
                 SL:UseItemByIndex(itemIndex)
                 return itemName
             end
-        end    end
+        end
+    end
 end
 
 -- 11.16 root/65：18条物理指令，1个参数，无子原型、无upvalue捕获。
@@ -2995,7 +2996,8 @@ function Builtsetting()
             for _, indexText in ipairs(splitIndexes) do
                 local itemIndex = tonumber(indexText)
 
-                -- 按VM原条件，仅把与随机传送石索引相等的数字项追加。                -- 不擅自去重，保持原始字节码行为。
+                -- 按VM原条件，仅把与随机传送石索引相等的数字项追加。
+                -- 不擅自去重，保持原始字节码行为。
                 if itemIndex and itemIndex == randomTeleportItemIndex then
                     table.insert(priorityIndexes, itemIndex)
                 end
@@ -3994,7 +3996,8 @@ end
 -- root/52槽564创建此闭包，依次捕获H[11]配置读取闭包、H[3] MainLeftBottom、
 -- H[2] MainLeftBottom.a模块表、H[12]配置写入闭包。
 -- 子闭包root/52/34/0捕获MainLeftBottom、配置写入闭包、MainLeftBottom.a。
-local function make_helper_root_52_34(capturedUpvalues)    return function()
+local function make_helper_root_52_34(capturedUpvalues)
+    return function()
         local readInputConfig = capturedUpvalues[1]
         local main = capturedUpvalues[2]
         local module = capturedUpvalues[3]
@@ -4993,7 +4996,8 @@ local function MakeButtonToggleStateSync_11_16(
             button,
             toggled and "#ff0000" or "#ffffff"
         )
-    endend
+    end
+end
 
 
 -- ============================================================================
@@ -5992,7 +5996,8 @@ end
 local function MakeGetMapData2DPtr_11_16(unusedCapturedValue)
     return function(x1, y1, x2, y2, maxDistance)
         if not x1 or not y1 or not x2 or not y2 or not maxDistance then
-            return nil        end
+            return nil
+        end
 
         if x1 == x2 and y1 == y2 then
             return 0.0
@@ -6991,7 +6996,8 @@ local function doInit_PlainButtons()
         for _, config in ipairs(group.items) do
             buttonConfigByKey[config.key] = config
         end
-    end    MainLeftBottom.buttonConfigByKey = buttonConfigByKey
+    end
+    MainLeftBottom.buttonConfigByKey = buttonConfigByKey
 
     -- 资源统计按钮使用本版已恢复的root/52/6窗口构建器，不借用其他版本代码。
     local resourceWindowHandler = MakeResourceStatisticsWindow_11_16(
