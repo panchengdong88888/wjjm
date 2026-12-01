@@ -7398,7 +7398,6 @@ local function RequestAncientSwordData_11_16(moduleState, panelState, now)
             panelState.swordDone = true
             PrintLog("剑灵已达到30级，停止自动打造")
         end
-        moduleState.swordPullPending = false
         return false, "level_cap", swordLevel
     end
 
