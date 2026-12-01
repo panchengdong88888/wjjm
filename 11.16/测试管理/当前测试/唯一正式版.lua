@@ -7267,18 +7267,18 @@ end
 
 -- 金币警告显示。控件对象由root/52主界面构建段创建；未创建时只返回余额，
 -- 不创建重复控件。隐藏条件沿用回调指令中的isHidden状态。
-local function UpdateGoldWarning_11_16(moduleState, goldWarningBg)
+local function UpdateGoldWarning_11_16(panelState, goldWarningBg)
     local gold = GetGoldAmount_11_16()
     local shouldShow = gold < 100000
-        and not (moduleState and moduleState.isHidden)
+        and not (panelState and panelState.isHidden)
 
     if goldWarningBg then
         GUI:setVisible(goldWarningBg, shouldShow)
     end
 
-    if moduleState then
-        moduleState.goldAmount = gold
-        moduleState.goldWarningVisible = shouldShow
+    if panelState then
+        panelState.goldAmount = gold
+        panelState.goldWarningVisible = shouldShow
     end
 
     return gold
@@ -7340,13 +7340,13 @@ end
 
 -- root/52/23槽749–795：苹果图与巡航状态控件可见性同步。
 -- 保留原版状态字段含义；苹果图处于运行状态且主界面未隐藏时显示苹果图背景。
-local function UpdateAppleCruiseStatusUI_11_16(moduleState, appleMapBg, appleMapTxt, cruiseTxt)
-    if not moduleState then
+local function UpdateAppleCruiseStatusUI_11_16(panelState, appleMapBg, appleMapTxt, cruiseTxt)
+    if not panelState then
         return
     end
 
-    local hidden = moduleState.isHidden == true
-    local appleRunning = moduleState.appleMapRunning == true
+    local hidden = panelState.isHidden == true
+    local appleRunning = panelState.appleMapRunning == true
     if appleMapBg then
         GUI:setVisible(appleMapBg, appleRunning and not hidden)
     end
@@ -7356,8 +7356,8 @@ local function UpdateAppleCruiseStatusUI_11_16(moduleState, appleMapBg, appleMap
     end
 
     if cruiseTxt then
-        GUI:setVisible(cruiseTxt, moduleState.cruiseRunTimer ~= nil and not hidden)
-        if moduleState.cruiseRunTimer then
+        GUI:setVisible(cruiseTxt, panelState.cruiseRunTimer ~= nil and not hidden)
+        if panelState.cruiseRunTimer then
             GUI:setPositionY(cruiseTxt, 160)
         else
             GUI:setPositionY(cruiseTxt, 110)
