@@ -87,3 +87,42 @@ Opcode387 的解释器分支会读取后续 `K[4]` 条物理记录作为闭包�
 - `11.16/root_闭包创建与捕获映射.json`：事件 `childPath=root/52`，记录 root/52 的19项捕获，其中捕获序号2来自 root N[0]，捕获序号3来自 root N[3]。
 - `11.16/MainLeftBottom_11.16_明文.lua`：root/52 章节注释明确标注 H[2]=MainLeftBottom.a、H[3]=root N[3] 局部状态表，并说明 root 槽42会将 N[3] 重置为新表。
 - 因此本补证将原先“对象名未确认”的结论更新为 `MainLeftBottom.a` 与 `moduleState` 两个明确身份。
+
+
+## 7. 与唯一正式版现有状态对象的对照
+
+唯一正式版初始化区已经明确创建：
+
+`local root52ModuleState = {}`
+
+并注明该表来自最外层 root 槽42对 N[3] 的重新赋值，供 root/52 的 H[3] 捕获。因此本次捕获映射落到现有正式版对象时：
+
+- `root/52/23` 子 H[0] → `MainLeftBottom.a` → `swordLackTip`
+- `root/52/23` 子 H[1] → `root52ModuleState` → `swordForgeAt`、`swordRefreshAt`
+- `root/52/14` 的 H[0]（来自父 root/52 H[3]）同样是 `root52ModuleState`。
+
+### 7.1 swordForgeAt 同时承担两个原始用途
+
+原始 root/52/23 在打造前：
+
+- 读取 `root52ModuleState.swordForgeAt`；
+- 与当前时间相减；
+- 以3秒作为打造间隔门槛；
+- 通过后将当前时间写回同一个字段。
+
+原始 root/52/14 在收到12170剑灵数据时：
+
+- 也读取同一个 `root52ModuleState.swordForgeAt`；
+- 若当前时间与该值的差不超过10秒，则提前返回，不继续处理该消息。
+
+因此，3秒打造冷却与10秒消息接收抑制并非两个独立时间字段，而是共用 `root52ModuleState.swordForgeAt` 的两个不同判断场景。后续接入不能另建一份 `swordForgeAt`，否则会破坏原始共享状态关系。
+
+### 7.2 唯一正式版现状
+
+当前唯一正式版的消息包装器调用点已经将 `root52ModuleState` 传给 `make_helper_root_52_14`，函数体中的 `main.swordForgeAt` 因而实际访问的是 `root52ModuleState.swordForgeAt`。这与原始闭包捕获关系一致。
+
+但该函数形参目前仍命名为 `capturedMainLeftBottom`，附近注释也把 root/52 H[3] 描述为 MainLeftBottom；这与已确认的 root 槽42重建 N[3] 为独立 moduleState 的证据不一致。**这是命名/注释陈旧，不是当前调用点传错对象。** 本轮不擅自修改唯一正式版。
+
+### 7.3 证据优先级说明
+
+`root_闭包创建与捕获映射.json` 中 root/52 事件的简短 evidence 文字曾将 root/52 H[3] 口头标成 MainLeftBottom；但该描述没有考虑 root 槽42在闭包创建前对 N[3] 的重新赋值。以原始 root 槽执行顺序及唯一正式版的 `root52ModuleState` 初始化注释为准，H[3] 应判定为独立 moduleState 表。
