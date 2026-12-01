@@ -6216,12 +6216,15 @@ local function make_helper_root_52_14(capturedModuleState, capturedPrintLog, ori
         if messageId == 12170 and payload then
             local decodeOk, swordData = pcall(SL.JsonDecode, SL, payload, false)
             if decodeOk and type(swordData) == "table" then
-                local wasSwordPullPending = main.swordPullPending
-                main.ancientSwordData = swordData
-                main.swordPullPending = false
+                -- 原始root/52/23捕获H[1]是MainLeftBottom模块表；
+                -- 剑灵数据、pending及打造时间戳统一保存在该表。
+                local swordMain = MainLeftBottom
+                local wasSwordPullPending = swordMain.swordPullPending
+                swordMain.ancientSwordData = swordData
+                swordMain.swordPullPending = false
 
-                if main.swordLastLevel ~= swordData.level_1 then
-                    main.swordLastLevel = swordData.level_1
+                if swordMain.swordLastLevel ~= swordData.level_1 then
+                    swordMain.swordLastLevel = swordData.level_1
                     capturedPrintLog(
                         "上古神剑：剑灵等级=%s 剑灵数量=%s 剑魂等级=%s 剑魂属性=%s",
                         tostring(swordData.level_1),
@@ -6235,8 +6238,8 @@ local function make_helper_root_52_14(capturedModuleState, capturedPrintLog, ori
                     return
                 end
 
-                if main.swordForgeAt
-                    and os.time() - main.swordForgeAt <= 10 then
+                if swordMain.swordForgeAt
+                    and os.time() - swordMain.swordForgeAt <= 10 then
                     return
                 end
             end
@@ -7396,7 +7399,8 @@ end
 -- 仅负责等级上限与12174数据请求；材料表遍历和12171打造由后续函数补齐，
 -- 不在材料配置结构未闭合时发起打造。
 local function RequestAncientSwordData_11_16(moduleState, panelState, now)
-    moduleState = moduleState or root52ModuleState
+    -- 原始root/52/23的H[1]捕获对象是MainLeftBottom模块表。
+    moduleState = moduleState or MainLeftBottom
     panelState = panelState or MainLeftBottom.a
     now = tonumber(now) or os.time()
 
@@ -7673,7 +7677,7 @@ local function ProcessMainLeftBottomMaintenance_11_16(moduleState, panelState, m
         TryBuyAppleItem_11_16(panelState, ShowLocalNoticeByType)
 
     local swordRequestOK, swordRequestStatus, swordLevel =
-        RequestAncientSwordData_11_16(moduleState, panelState)
+        RequestAncientSwordData_11_16(MainLeftBottom, panelState)
     local result = {
         mailList = RunMailMaintenance_11_16(),
         appleUsed = TryUseAppleItem_11_16(),
@@ -7796,15 +7800,15 @@ local function ProcessAncientSwordRequestTick_11_16(moduleState, panelState, now
     end
 
     -- 原始字段宿主已确认是MainLeftBottom模块表，不是root52ModuleState。
-    local refreshAt = tonumber(panelState.swordRefreshAt)
-    if panelState.swordRefreshAt ~= nil then
+    local refreshAt = tonumber(moduleState.swordRefreshAt)
+    if moduleState.swordRefreshAt ~= nil then
         if not refreshAt then
             return false, "invalid_refresh_at"
         end
         if now < refreshAt then
             return false, "refresh_wait"
         end
-        panelState.swordRefreshAt = nil
+        moduleState.swordRefreshAt = nil
     end
 
     return RequestAncientSwordData_11_16(moduleState, panelState, now)
