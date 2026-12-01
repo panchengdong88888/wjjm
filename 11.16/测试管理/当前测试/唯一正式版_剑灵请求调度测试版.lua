@@ -7795,15 +7795,16 @@ local function ProcessAncientSwordRequestTick_11_16(moduleState, panelState, now
         return false, "already_done"
     end
 
-    local refreshAt = tonumber(moduleState.swordRefreshAt)
-    if moduleState.swordRefreshAt ~= nil then
+    -- 原始字段宿主已确认是MainLeftBottom模块表，不是root52ModuleState。
+    local refreshAt = tonumber(panelState.swordRefreshAt)
+    if panelState.swordRefreshAt ~= nil then
         if not refreshAt then
             return false, "invalid_refresh_at"
         end
         if now < refreshAt then
             return false, "refresh_wait"
         end
-        moduleState.swordRefreshAt = nil
+        panelState.swordRefreshAt = nil
     end
 
     return RequestAncientSwordData_11_16(moduleState, panelState, now)
