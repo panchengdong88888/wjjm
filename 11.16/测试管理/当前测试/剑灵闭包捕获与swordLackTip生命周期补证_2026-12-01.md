@@ -40,7 +40,7 @@ Opcode387 的解释器分支会读取后续 `K[4]` 条物理记录作为闭包�
 - 槽165：访问该对象的 `cruiseTimer` 字段。
 - 槽168–169：对该对象调用 `UnSchedule`。
 
-可确认父 H[3] 是同时承载 `cruiseTimer`、`swordForgeAt`、`swordRefreshAt` 的共享状态/调度对象。由于根原型创建 root/52 时的捕获表未包含在当前七项提取 JSON 中，暂时不能把它进一步命名为某个具体 Lua 局部变量或对象名。
+父级闭包映射文件显示 `root/52` 的 H[3] 来自最外层 root 的 N[3]；`MainLeftBottom_11.16_明文.lua` 的 root/52 恢复注释进一步确认：root 槽42 Opcode199会将 N[3] 置为新表，因此它是 root/52 的局部 `moduleState` 状态表。故子 H[1] 就是 `moduleState`，三个字段分别为 `moduleState.cruiseTimer`、`moduleState.swordForgeAt`、`moduleState.swordRefreshAt`。
 
 ### 2.2 子 H[0]：失败提示门控状态表
 
@@ -53,7 +53,7 @@ Opcode387 的解释器分支会读取后续 `K[4]` 条物理记录作为闭包�
 - 槽207：读取父 H[2]。
 - 槽208–214：以该对象读取 `screenW`、`screenH` 并参与界面尺寸计算。
 
-所以目前可以确定：`swordLackTip` 与界面尺寸字段 `screenW/screenH` 位于同一个父级捕获对象（父 H[2]）上。当前证据不足以给这个对象指定更具体的源代码变量名。
+父级闭包映射文件 `root_闭包创建与捕获映射.json` 已进一步将 `root/52` 的 H[2] 对应到最外层 root 的 N[0]；同一份映射在 `MainLeftBottom_11.16_明文.lua` 的 root/52 注释中明确标注 `root/52 H[2]=MainLeftBottom.a`。因此子 H[0] 就是 `MainLeftBottom.a`，`swordLackTip` 存在 `MainLeftBottom.a.swordLackTip`。该表同时承载 `screenW/screenH`。
 
 ## 3. swordLackTip 是否复位
 
@@ -76,7 +76,14 @@ Opcode387 的解释器分支会读取后续 `K[4]` 条物理记录作为闭包�
 
 `root/52/23` 的5个闭包捕获来源已全部定位；其中实际使用的两个捕获对象也已分清：
 
-- 子 H[0] = 父 H[2]：持有 `swordLackTip`，父函数中同一对象还用于读取 `screenW/screenH`。
-- 子 H[1] = 父 H[3]：持有 `swordForgeAt`、`swordRefreshAt`，父函数中同一对象还持有 `cruiseTimer` 并用于 `UnSchedule`。
+- 子 H[0] = 父 H[2] = `MainLeftBottom.a`：持有 `MainLeftBottom.a.swordLackTip`，同一对象还承载 `screenW/screenH`。
+- 子 H[1] = 父 H[3] = root/52 局部 `moduleState` 表：持有 `moduleState.swordForgeAt`、`moduleState.swordRefreshAt`、`moduleState.cruiseTimer`，并用于 `UnSchedule`。
 
 `swordLackTip` 在当前子函数中无复位路径；跨原型复位来源仍未证实。唯一正式版未修改。
+
+
+## 6. 追加映射证据
+
+- `11.16/root_闭包创建与捕获映射.json`：事件 `childPath=root/52`，记录 root/52 的19项捕获，其中捕获序号2来自 root N[0]，捕获序号3来自 root N[3]。
+- `11.16/MainLeftBottom_11.16_明文.lua`：root/52 章节注释明确标注 H[2]=MainLeftBottom.a、H[3]=root N[3] 局部状态表，并说明 root 槽42会将 N[3] 重置为新表。
+- 因此本补证将原先“对象名未确认”的结论更新为 `MainLeftBottom.a` 与 `moduleState` 两个明确身份。
