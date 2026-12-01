@@ -169,3 +169,35 @@ local materialList = configEntry.item
 5. 原始代码对配置缺失有显式保护并显示“缺少升级材料配置”，所以在配置来源未证实前，安全行为应是停止打造，而不是猜配。
 
 **边界：** 以上结论覆盖已提取的root/52父函数、root/52/23子函数和当前仓库中可见的原型元数据；仍不能排除外部加载器在模块运行期间通过未公开接口注入字段，也不能证明游戏运行时该字段一定为空。唯一正式版仍未修改。
+
+
+## 十、补充：所有捕获root槽42状态表的根级闭包清点
+
+根据 `root_闭包创建与捕获映射.json`，只筛选root槽42之后创建、并直接捕获父root N[3]（即同一moduleState对象）的闭包，共17个：
+
+| 创建槽 | 原型 | 当前候选职责 |
+|---:|---|---|
+| 241 | root/23 | InitGatherMonsters |
+| 250 | root/3 | StopGatherMonsters |
+| 264 | root/22 | DestroyUI |
+| 273 | root/67 | ShowHideAllButtons |
+| 287 | root/15 | startPutinGold |
+| 294 | root/33 | startPutoutAll |
+| 337 | root/59 | 苹果下图停止/按钮复位 |
+| 343 | root/27 | 苹果地图定时回调 |
+| 353 | root/54 | startAppleMap |
+| 382 | root/14 | ForgeZodiacToggleHandler |
+| 386 | root/79 | forgeZodiac |
+| 399 | root/10 | startForgeZodiac |
+| 526 | root/25 | 巡航按钮回调 |
+| 540 | root/11 | 巡航状态辅助闭包 |
+| 621 | root/1 | ProcessNewZoneItems |
+| 625 | root/13 | NewZoneFeature |
+| 633 | root/52 | MainLeftBottom.doInit |
+
+将这17个原型与 `11.16/原型索引.json` 的全部162项常量池交叉检查：
+- 上述17个原型的常量池中，没有发现 `jianling_Config`、`剑灵`、`sword`、`材料`或通用 `Config` 字段名；
+- 全部162个原型中，与剑灵/配置有关的常量只出现在 `root/52/14`、`root/52/23` 和 `root/55`；
+- `root/55` 的唯一相关常量为 `SETTING_CONFIG`，其创建点在root槽259，捕获的是父root N[5]，不是槽42的N[3]；不能把它认作 `root52ModuleState.jianling_Config` 的来源。
+
+此项是原型常量池和闭包捕获关系的全量清点，不等于17个闭包的全部指令都已逐槽反汇编。它排除了“已识别的共享状态闭包中存在明显同名配置初始化函数”这一方向，但不能排除动态键写入、间接调用或外部注入。
