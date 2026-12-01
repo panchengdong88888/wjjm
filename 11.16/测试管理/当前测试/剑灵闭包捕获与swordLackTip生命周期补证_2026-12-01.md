@@ -144,3 +144,43 @@ Opcode387 的解释器分支会读取后续 `K[4]` 条物理记录作为闭包�
 ### 7.3 证据优先级说明
 
 `root_闭包创建与捕获映射.json` 中 root/52 事件的简短 evidence 文字曾将 root/52 H[3] 口头标成 MainLeftBottom；但该描述没有考虑 root 槽42在闭包创建前对 N[3] 的重新赋值。以原始 root 槽执行顺序及唯一正式版的 `root52ModuleState` 初始化注释为准，H[3] 应判定为独立 moduleState 表。
+
+
+## 8. swordRefreshAt 的读取、写入与业务用途核验（2026-12-01）
+
+本轮使用同一份原始物理指令提取文件，并对照 `Opcode语义映射_11.16.md` 的已确认分派语义复核。
+
+### 8.1 字段归属与出现范围
+
+- `swordRefreshAt` 的全部字段名记录仍只落在选定原型 `root/52/23`；在当前提取文件覆盖的其他9个选定原型中未发现。
+- 它与 `swordForgeAt` 一样，属于子 H[1]，即 root/52 的独立 `moduleState`，映射到唯一正式版的 `root52ModuleState`。
+- 在 `root/52/14` 中未发现 `swordRefreshAt` 的字段引用；已确认的10秒消息抑制仍只使用共享的 `swordForgeAt`。
+
+### 8.2 打造成功后的写入
+
+原始 `root/52/23` 槽478–479：
+
+- 槽478：Opcode144，按已确认语义计算寄存器值 `N[22] = N[15] + 3`。
+- 槽479：Opcode35，按已确认语义执行表字段写入 `N[21]["swordRefreshAt"] = N[22]`。
+- 结合该段前面的时间值来源，打造成功分支将刷新时间设为当前时间加3秒。
+
+因此 `swordRefreshAt` 是打造后续数据刷新的时间门槛/计划时间，不是替代 `swordForgeAt` 的另一份打造冷却字段。
+
+### 8.3 后续刷新请求分支
+
+槽330–345再次读取 `moduleState.swordRefreshAt`，并进入一段带条件跳转的刷新请求逻辑；该段后续会：
+
+- 更新刷新/请求相关状态字段（包括 `swordRefreshAt`、`swordReqAt`）；
+- 将 `swordPullPending` 设为 true；
+- 调用 `LuaSendMsg(9002, 12174, 1, 2, 3, "", 0)`。
+
+这说明 `swordRefreshAt` 参与安排打造后的剑灵数据刷新请求；`swordReqAt` 与 `swordPullPending` 则分别承担请求时间记录和请求待处理标记。由于槽330–345包含融合指令及条件跳转，本报告只记录已闭合的字段用途和消息目标，不把尚未逐寄存器模拟的每个分支条件扩写成更具体的伪源码。
+
+### 8.4 当前结论
+
+- `swordForgeAt`：打造3秒间隔门槛，同时被 `root/52/14` 用作12170消息的10秒抑制判断；两处共用同一字段。
+- `swordRefreshAt`：打造后设置为当前时间+3秒，并参与后续12174剑灵数据刷新请求调度。
+- 两者均在 `root52ModuleState` 中，但语义不同，不能合并成一个字段，也不能互相替代。
+- 当前唯一正式版已正确使用 `root52ModuleState.swordForgeAt` 承载消息抑制时间；尚未接入原始的 `swordRefreshAt` 调度与12174请求链。
+- 本轮仍未修改唯一正式版。
+
