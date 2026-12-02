@@ -7528,13 +7528,12 @@ end
 -- 装备数据来自EQUIP_DATA[1]；幸运值优先读取Luck字段，若字段缺失，
 -- 则遍历Values数组，按原型常量Id=59读取对应Value。
 local function GetWeaponLuck_11_16()
-    local equipData = SL:GetMetaValue("EQUIP_DATA")
-    local weapon = type(equipData) == "table" and equipData[1] or nil
+    local weapon = SL:GetMetaValue("EQUIP_DATA", 1)
     if type(weapon) ~= "table" then
         return nil
     end
 
-    local luck = tonumber(weapon.Luck or weapon.luck)
+    local luck = tonumber(weapon.Luck)
     if luck ~= nil then
         return luck
     end
@@ -7577,10 +7576,7 @@ local function TryUseBlessingOil_11_16()
         return false, "not_found"
     end
 
-    local makeIndex = MakeIndex(item.Name)
-    if makeIndex == nil then
-        return false, "invalid_index"
-    end
+    local makeIndex = item.MakeIndex
 
     LuaSendMsg(
         global.MsgType.MSG_CS_USE_BAG_ITEM,
