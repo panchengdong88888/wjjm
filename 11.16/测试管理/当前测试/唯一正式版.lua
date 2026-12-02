@@ -1826,7 +1826,7 @@ end
 -- 11.16 root/17：GetAvailableStoragePage（51条指令；跨版本业务复用）。
 -- 本版常量包含仓库代理、分页数据、开放格数及每页容量配置，与11.2同名实现吻合。
 function GetAvailableStoragePage()
-    local storageProxy = NPCStorageProxy
+    local storageProxy = MainLeftBottom.NPCStorageProxy
     if not storageProxy then
         PrintLog("仓库代理未初始化")
         return
@@ -1857,7 +1857,7 @@ end
 -- 本版常量包含分页仓库代理、容量配置、可用格数提示，与11.2同名实现吻合。
 function GetStorageItemData()
     local storageItems = {}
-    local storageProxy = NPCStorageProxy
+    local storageProxy = MainLeftBottom.NPCStorageProxy
     if not storageProxy then
         return storageItems
     end
@@ -2751,7 +2751,7 @@ function StorageItems()
             PrintLog("仓库已满,无法存仓")
             return
         end
-        local storageProxy = NPCStorageProxy
+        local storageProxy = MainLeftBottom.NPCStorageProxy
         local maxPage = storageProxy:GetMaxPage()
         local pageCapacity = GUIDefine.STORAGE_PER_PAGE_MAX
         if not pageCapacity then pageCapacity = global.MMO.NPC_STORAGE_MAX_PAGE end
