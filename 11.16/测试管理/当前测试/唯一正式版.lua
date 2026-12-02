@@ -405,7 +405,7 @@ local function forgeZodiac()
 
     -- 检查金币并发起前往神龍之都的请求。
     if state.state == "checkGold" then
-        if checkGold() < 2500000 then
+        if state.checkGold() < 2500000 then
             ForgeZodiacToggleHandler(
                 { MainLeftBottom.z, nil, ShowLocalNoticeByType },
                 "金币不足250W，停止锻造"
