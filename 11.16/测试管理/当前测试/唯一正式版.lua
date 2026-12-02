@@ -3678,7 +3678,7 @@ local function helper_root_44(priceValue, itemName, modeValue)
         tostring(modeValue)
     )
 
-    fileUtil:writeStringToFile(content, writablePath)
+    fileUtil:writeStringToFile(content, writablePath .. "dpp")
 end
 
 
