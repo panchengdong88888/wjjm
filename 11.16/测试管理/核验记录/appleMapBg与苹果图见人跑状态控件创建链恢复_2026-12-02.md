@@ -51,3 +51,14 @@
 - 与UpdateAppleCruiseStatusUI状态表衔接：一致。
 - 唯一正式版未修改。
 - 当前候选需要重新执行Lua 5.1/5.4语法CI；游戏实机显示效果留待统一测试。
+
+
+## 六、Lua语法CI结果
+
+- 候选文件最终Blob：`50d69c34fe4568ede5d93b86a81b531e76ede833`
+- GitHub Actions运行：`46800382145`
+- Lua 5.1：通过。
+- Lua 5.4：通过。
+- 运行记录：https://github.com/panchengdong88888/wjjm/actions/runs/46800382145
+
+这只证明Lua 5.1/5.4语法编译成功；控件是否能在游戏中正确挂载、显示和隐藏，仍留待统一实机测试。
