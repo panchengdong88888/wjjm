@@ -7437,17 +7437,20 @@ local function RequestAncientSwordData_11_16(moduleState, panelState, now)
         moduleState.swordPullPending = false
     end
 
-    -- 原始槽330–343：pending检查之后再判断打造后的刷新计划。
-    local refreshAt = tonumber(moduleState.swordRefreshAt)
-    if moduleState.swordRefreshAt ~= nil then
-        if not refreshAt then
-            return false, "invalid_refresh_at", swordLevel
-        end
-        if now < refreshAt then
-            return false, "refresh_wait", swordLevel
-        end
-        moduleState.swordRefreshAt = nil
+    -- 原始槽330–343：只有存在swordRefreshAt且已经到期，才进入12174请求分支。
+    -- 字段为空时原始控制流直接跳过请求路径，不做启动时首次拉取。
+    if moduleState.swordRefreshAt == nil then
+        return false, "no_refresh_scheduled", swordLevel
     end
+
+    local refreshAt = tonumber(moduleState.swordRefreshAt)
+    if not refreshAt then
+        return false, "invalid_refresh_at", swordLevel
+    end
+    if now < refreshAt then
+        return false, "refresh_wait", swordLevel
+    end
+    moduleState.swordRefreshAt = nil
 
     -- 原始顺序：先登记请求状态，再发送12174，避免同步响应先于pending登记。
     moduleState.swordReqAt = now
@@ -7806,7 +7809,7 @@ end
 -- 剑灵12174请求轮询（独立测试接线）
 -- 仅处理剑灵数据请求，不调用ProcessMainLeftBottomMaintenance_11_16，
 -- 避免每秒连带运行邮件、苹果商城、武器幸运、古剑解封等其他业务。
--- swordRefreshAt为空时允许启动时首次拉取；存在时必须等到到期才继续请求。
+-- 只有swordRefreshAt存在且到期时才请求；字段为空时不发12174。
 local function ProcessAncientSwordRequestTick_11_16(moduleState, panelState, now)
     moduleState = moduleState or root52ModuleState
     panelState = panelState or MainLeftBottom.a
