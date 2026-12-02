@@ -4145,6 +4145,14 @@ local function helper_root_52_24(
         GUI:Button_setTitleColor(dropAllButton, "#ffffff")
     end
 
+    -- 独立按钮不属于三组普通配置数组；停止脚本时必须同步复位其toggle配置，
+    -- 否则下一次点击会把旧true翻成false，造成计时器已启动但按钮仍显示白色。
+    local dropAllConfig = MainLeftBottom.buttonConfigByKey
+        and MainLeftBottom.buttonConfigByKey.dropallbut
+    if dropAllConfig then
+        dropAllConfig.toggled = false
+    end
+
     showLocalNotice("已停止丢物品、拾取和购买金条")
     return true
 end
