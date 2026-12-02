@@ -3079,6 +3079,7 @@ function PickUpItems()
             if matchedRuleIndex > 0 then
                 table.insert(preferredItems, {
                     item = item,
+                    name = name,
                     dist = distance,
                     kIdx = matchedRuleIndex,
                     x = x,
@@ -3087,6 +3088,7 @@ function PickUpItems()
             else
                 table.insert(ordinaryItems, {
                     item = item,
+                    name = name,
                     dist = distance,
                     x = x,
                     y = y,
@@ -3116,7 +3118,7 @@ function PickUpItems()
     if math.abs(playerX - target.x) <= 1
         and math.abs(playerY - target.y) <= 1 then
         global.dropItemController:PickMainPlayerPosItem()
-        ShowLocalNoticeByType("拾取: " .. target.item.mName)
+        ShowLocalNoticeByType("拾取: " .. target.name)
     end
 end
 
