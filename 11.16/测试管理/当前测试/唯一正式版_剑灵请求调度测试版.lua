@@ -6218,7 +6218,7 @@ local function make_helper_root_52_14(capturedModuleState, capturedPrintLog, ori
             if decodeOk and type(swordData) == "table" then
                 -- 原始root/52/23捕获H[1]是MainLeftBottom模块表；
                 -- 剑灵数据、pending及打造时间戳统一保存在该表。
-                local swordMain = MainLeftBottom
+                local swordMain = capturedModuleState
                 local wasSwordPullPending = swordMain.swordPullPending
                 swordMain.ancientSwordData = swordData
                 swordMain.swordPullPending = false
@@ -7400,7 +7400,7 @@ end
 -- 不在材料配置结构未闭合时发起打造。
 local function RequestAncientSwordData_11_16(moduleState, panelState, now)
     -- 原始root/52/23的H[1]捕获对象是MainLeftBottom模块表。
-    moduleState = moduleState or MainLeftBottom
+    moduleState = moduleState or root52ModuleState
     panelState = panelState or MainLeftBottom.a
     now = tonumber(now) or os.time()
 
@@ -7678,7 +7678,7 @@ local function ProcessMainLeftBottomMaintenance_11_16(moduleState, panelState, m
         TryBuyAppleItem_11_16(panelState, ShowLocalNoticeByType)
 
     local swordRequestOK, swordRequestStatus, swordLevel =
-        RequestAncientSwordData_11_16(MainLeftBottom, panelState)
+        RequestAncientSwordData_11_16(moduleState, panelState)
     local result = {
         mailList = RunMailMaintenance_11_16(),
         appleUsed = TryUseAppleItem_11_16(),
@@ -7792,7 +7792,7 @@ end
 -- 避免每秒连带运行邮件、苹果商城、武器幸运、古剑解封等其他业务。
 -- swordRefreshAt为空时允许启动时首次拉取；存在时必须等到到期才继续请求。
 local function ProcessAncientSwordRequestTick_11_16(moduleState, panelState, now)
-    moduleState = moduleState or MainLeftBottom
+    moduleState = moduleState or root52ModuleState
     panelState = panelState or MainLeftBottom.a
     now = tonumber(now) or os.time()
 
@@ -7827,7 +7827,7 @@ MainLeftBottom.a.startSwordRequestRefresh_11_16 = function()
     local callback = function()
         local ok, requestOK, requestStatus = pcall(
             ProcessAncientSwordRequestTick_11_16,
-            MainLeftBottom,
+            root52ModuleState,
             MainLeftBottom.a,
             os.time()
         )
