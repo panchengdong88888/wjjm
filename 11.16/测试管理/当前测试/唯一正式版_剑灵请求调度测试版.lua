@@ -7166,13 +7166,9 @@ MainLeftBottom.doInit = doInit_PlainButtons
 
 -- 苹果商城购买：每秒回调计数，每5次触发一次检查；绑定元宝>=100且等级>39时购买1个苹果。
 -- 状态计数保存在root/52/23的H[0]界面状态表MainLeftBottom.a中。
-local function TryBuyAppleItem_11_16(callbackState, notify)
+local function TryBuyAppleItem_11_16(callbackState, log)
     callbackState = callbackState or MainLeftBottom.a
     callbackState.appleBuyTick = (tonumber(callbackState.appleBuyTick) or 0) + 1
-
-    if callbackState.appleBuyTick % 5 ~= 0 then
-        return false, "not_due"
-    end
 
     local boundYuanbao = tonumber(SL:GetMetaValue("ITEM_COUNT", 4)) or 0
     local level = tonumber(SL:GetMetaValue("LEVEL")) or 0
@@ -7180,16 +7176,24 @@ local function TryBuyAppleItem_11_16(callbackState, notify)
         return false, "condition_not_met"
     end
 
+    if callbackState.appleBuyTick % 5 ~= 0 then
+        return false, "not_due"
+    end
+
     local buyOK, buyResult = BuyStoreItem("苹果", 1)
     if buyOK then
-        if notify then
-            notify("绑定元宝>=100，等级>39，已购买1个苹果")
+        if log then
+            log(
+                "绑定元宝" .. tostring(boundYuanbao)
+                .. ">=100，等级" .. tostring(level)
+                .. ">39，已购买1个苹果"
+            )
         end
         return true, buyResult
     end
 
-    if notify then
-        notify("购买苹果失败：" .. tostring(buyResult))
+    if log then
+        log("购买苹果失败：" .. tostring(buyResult))
     end
     return false, buyResult
 end
@@ -7678,7 +7682,7 @@ local function ProcessMainLeftBottomMaintenance_11_16(moduleState, panelState, m
     panelState = panelState or MainLeftBottom.a
     controls = controls or {}
     local applePurchaseOK, applePurchaseDetail =
-        TryBuyAppleItem_11_16(panelState, ShowLocalNoticeByType)
+        TryBuyAppleItem_11_16(panelState, PrintLog)
 
     local swordRequestOK, swordRequestStatus, swordLevel =
         RequestAncientSwordData_11_16(moduleState, panelState)
