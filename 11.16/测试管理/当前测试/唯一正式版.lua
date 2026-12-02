@@ -2119,50 +2119,55 @@ local function TakeItems()
     end
     featureState.isTaking = true
 
-    local storageItems = GetStorageItemData()
-    if not storageItems or #storageItems == 0 then
-        showLocalNotice("仓库无可取物品")
-        featureState.isTaking = false
-        return
-    end
+    -- 保护仓库取物主体，避免代理/协议/提示调用异常后isTaking永久残留。
+    local ok, runError = pcall(function()
+        local storageItems = GetStorageItemData()
+        if not storageItems or #storageItems == 0 then
+            showLocalNotice("仓库无可取物品")
+            return
+        end
 
-    local takenCount = 0
-    local filterNames = { "待定" }
+        local takenCount = 0
+        local filterNames = { "待定" }
 
-    for _, item in ipairs(storageItems) do
-        if item and item.Name and item.MakeIndex then
-            local itemName = string.trim(item.Name)
-            local shouldTake = true
+        for _, item in ipairs(storageItems) do
+            if item and item.Name and item.MakeIndex then
+                local itemName = string.trim(item.Name)
+                local shouldTake = true
 
-            for _, filterName in ipairs(filterNames) do
-                if string.find(itemName, filterName, 1, true) then
-                    shouldTake = false
-                    break
+                for _, filterName in ipairs(filterNames) do
+                    if string.find(itemName, filterName, 1, true) then
+                        shouldTake = false
+                        break
+                    end
+                end
+
+                if shouldTake then
+                    showLocalNotice("取: " .. itemName)
+                    LuaSendMsg(
+                        global.MsgType.MSG_CS_STORAGE_PICK_OUT_REQUEST,
+                        999999999,
+                        item.MakeIndex,
+                        0,
+                        0,
+                        itemName,
+                        string.len(itemName)
+                    )
+                    takenCount = takenCount + 1
                 end
             end
-
-            if shouldTake then
-                showLocalNotice("取: " .. itemName)
-                LuaSendMsg(
-                    global.MsgType.MSG_CS_STORAGE_PICK_OUT_REQUEST,
-                    999999999,
-                    item.MakeIndex,
-                    0,
-                    0,
-                    itemName,
-                    string.len(itemName)
-                )
-                takenCount = takenCount + 1
-            end
         end
-    end
+
+        if takenCount > 0 then
+            showLocalNotice(
+                "取出物品完成, 共取出 " .. tostring(takenCount) .. " 件"
+            )
+        end
+    end)
 
     featureState.isTaking = false
-
-    if takenCount > 0 then
-        showLocalNotice(
-            "取出物品完成, 共取出 " .. tostring(takenCount) .. " 件"
-        )
+    if not ok then
+        error(runError, 0)
     end
 end
 
@@ -2739,108 +2744,113 @@ function StorageItems()
     local z = MainLeftBottom.z
     if z.isStoring then return end
     z.isStoring = true
-    if not GetAvailableStoragePage() then
-        PrintLog("仓库已满,无法存仓")
-        z.isStoring = false
-        return
-    end
-    local storageProxy = NPCStorageProxy
-    local maxPage = storageProxy:GetMaxPage()
-    local pageCapacity = GUIDefine.STORAGE_PER_PAGE_MAX
-    if not pageCapacity then pageCapacity = global.MMO.NPC_STORAGE_MAX_PAGE end
-    local openSize = storageProxy:GetOpenSize()
-    local storedPageData = {}
-    for page = 1, maxPage do
-        local pageData = storageProxy:GetStorageDataByPage(page)
-        storedPageData[page] = pageData and #pageData or 0
-    end
-    -- root/45的27槽匿名子原型：仓库分页容量检查闭包（无参数）。
-    -- 依据其唯一常量1及父函数所处的maxPage/openSize/pageCapacity/storedPageData上下文恢复。
-    local function findAvailablePage()
+
+    -- 保护整个存仓流程：任何中途异常都先释放isStoring，再保留原错误向上抛出。
+    local ok, runError = pcall(function()
+        if not GetAvailableStoragePage() then
+            PrintLog("仓库已满,无法存仓")
+            return
+        end
+        local storageProxy = NPCStorageProxy
+        local maxPage = storageProxy:GetMaxPage()
+        local pageCapacity = GUIDefine.STORAGE_PER_PAGE_MAX
+        if not pageCapacity then pageCapacity = global.MMO.NPC_STORAGE_MAX_PAGE end
+        local openSize = storageProxy:GetOpenSize()
+        local storedPageData = {}
         for page = 1, maxPage do
-            local remainingOpenSize = openSize - (page - 1) * pageCapacity
-            local pageLimit = remainingOpenSize
-            if pageCapacity < remainingOpenSize then pageLimit = pageCapacity end
-            if pageLimit > 0 and pageLimit > storedPageData[page] then return page end
+            local pageData = storageProxy:GetStorageDataByPage(page)
+            storedPageData[page] = pageData and #pageData or 0
         end
-        return
-    end
-
-    local specialNames = {
-        "金刚石","玄铁","真金矿石","BOSS头骨","转生证明","魔神石",
-        "神装碎片","涅槃石","宝石精魄","天神令","神彩","金罡",
-        "至尊","圣皇","凤凰","麻痹戒指","复活戒指","切割神戒"
-    }
-    local filterNames = {"待定"}
-    local bagData = SL:GetMetaValue("BAG_DATA")
-    if not bagData then
-        PrintLog("背包物品为空")
-        z.isStoring = false
-        return
-    end
-    local processedMakeIndexes = {}
-    local queuedCount = 0
-    -- root/45的52槽匿名子原型：聚灵珠耐久/输出判断闭包（2参数）。
-    -- DuraMax、Dura、StdMode及聚灵珠提示常量与该闭包一一对应。
-    local function isOutputted(item, itemText)
-        if not string.find(itemText, "聚灵珠", 1, true) then return true end
-        if not z.isOutputted then
-            z.isOutputted = true
-            ShowLocalNoticeByType(item)
-            local info = "聚灵珠信息: " .. tostring(item.Name)
-                .. " StdMode=" .. tostring(item.StdMode)
-                .. " Dura=" .. tostring(item.Dura)
-                .. " DuraMax=" .. tostring(item.DuraMax)
-            ShowLocalNoticeByType(info)
+        -- root/45的27槽匿名子原型：仓库分页容量检查闭包（无参数）。
+        -- 依据其唯一常量1及父函数所处的maxPage/openSize/pageCapacity/storedPageData上下文恢复。
+        local function findAvailablePage()
+            for page = 1, maxPage do
+                local remainingOpenSize = openSize - (page - 1) * pageCapacity
+                local pageLimit = remainingOpenSize
+                if pageCapacity < remainingOpenSize then pageLimit = pageCapacity end
+                if pageLimit > 0 and pageLimit > storedPageData[page] then return page end
+            end
+            return
         end
-        if not item.Dura then return false end
-        if not item.DuraMax then return false end
-        return item.Dura <= item.DuraMax
-    end
 
-    for _, item in pairs(bagData) do
-        local makeIndex = item.MakeIndex
-        if makeIndex and not processedMakeIndexes[makeIndex] then
-            local isBound = SL:GetMetaValue("ITEM_IS_BIND", item)
-            if not isBound then
-                for _, filterName in ipairs(filterNames) do
-                    if string.find(item.Name, filterName, 1, true) then
-                        local itemIndex = SL:GetMetaValue("ITEM_INDEX_BY_NAME", item.Name)
-                        SL:UseItemByIndex(itemIndex)
-                        ShowLocalNoticeByType("使用: " .. item.Name)
-                    end
-                end
-                local matchedSpecialName = false
-                local shouldStore = true
-                for _, specialName in ipairs(specialNames) do
-                    if string.find(item.Name, specialName, 1, true) then
-                        matchedSpecialName = true
-                        if not isOutputted(item, specialName) then
-                            shouldStore = false
-                            break
+        local specialNames = {
+            "金刚石","玄铁","真金矿石","BOSS头骨","转生证明","魔神石",
+            "神装碎片","涅槃石","宝石精魄","天神令","神彩","金罡",
+            "至尊","圣皇","凤凰","麻痹戒指","复活戒指","切割神戒"
+        }
+        local filterNames = {"待定"}
+        local bagData = SL:GetMetaValue("BAG_DATA")
+        if not bagData then
+            PrintLog("背包物品为空")
+            return
+        end
+        local processedMakeIndexes = {}
+        local queuedCount = 0
+        -- root/45的52槽匿名子原型：聚灵珠耐久/输出判断闭包（2参数）。
+        -- DuraMax、Dura、StdMode及聚灵珠提示常量与该闭包一一对应。
+        local function isOutputted(item, itemText)
+            if not string.find(itemText, "聚灵珠", 1, true) then return true end
+            if not z.isOutputted then
+                z.isOutputted = true
+                ShowLocalNoticeByType(item)
+                local info = "聚灵珠信息: " .. tostring(item.Name)
+                    .. " StdMode=" .. tostring(item.StdMode)
+                    .. " Dura=" .. tostring(item.Dura)
+                    .. " DuraMax=" .. tostring(item.DuraMax)
+                ShowLocalNoticeByType(info)
+            end
+            if not item.Dura then return false end
+            if not item.DuraMax then return false end
+            return item.Dura <= item.DuraMax
+        end
+
+        for _, item in pairs(bagData) do
+            local makeIndex = item.MakeIndex
+            if makeIndex and not processedMakeIndexes[makeIndex] then
+                local isBound = SL:GetMetaValue("ITEM_IS_BIND", item)
+                if not isBound then
+                    for _, filterName in ipairs(filterNames) do
+                        if string.find(item.Name, filterName, 1, true) then
+                            local itemIndex = SL:GetMetaValue("ITEM_INDEX_BY_NAME", item.Name)
+                            SL:UseItemByIndex(itemIndex)
+                            ShowLocalNoticeByType("使用: " .. item.Name)
                         end
                     end
-                end
-                if matchedSpecialName and shouldStore then
-                    local targetPage = findAvailablePage()
-                    if not targetPage then
-                        ShowLocalNoticeByType("仓库已满,无法存仓")
-                        z.isStoring = false
-                        return
+                    local matchedSpecialName = false
+                    local shouldStore = true
+                    for _, specialName in ipairs(specialNames) do
+                        if string.find(item.Name, specialName, 1, true) then
+                            matchedSpecialName = true
+                            if not isOutputted(item, specialName) then
+                                shouldStore = false
+                                break
+                            end
+                        end
                     end
-                    ShowLocalNoticeByType("存: " .. item.Name)
-                    MainLeftBottom.a.LuaSendMsg(global.MsgType.MSG_CS_STORAGE_STORE_REQUEST,
-                        999999999,item.MakeIndex,targetPage,0,item.Name,string.len(item.Name))
-                    processedMakeIndexes[makeIndex] = true
-                    storedPageData[targetPage] = storedPageData[targetPage] + 1
-                    queuedCount = queuedCount + 1
+                    if matchedSpecialName and shouldStore then
+                        local targetPage = findAvailablePage()
+                        if not targetPage then
+                            ShowLocalNoticeByType("仓库已满,无法存仓")
+                            return
+                        end
+                        ShowLocalNoticeByType("存: " .. item.Name)
+                        MainLeftBottom.a.LuaSendMsg(global.MsgType.MSG_CS_STORAGE_STORE_REQUEST,
+                            999999999,item.MakeIndex,targetPage,0,item.Name,string.len(item.Name))
+                        processedMakeIndexes[makeIndex] = true
+                        storedPageData[targetPage] = storedPageData[targetPage] + 1
+                        queuedCount = queuedCount + 1
+                    end
                 end
             end
         end
-    end
+        if queuedCount > 0 then
+            ShowLocalNoticeByType("存仓完成, 共存入 " .. tostring(queuedCount) .. " 件物品")
+        end
+    end)
+
     z.isStoring = false
-    if queuedCount > 0 then
-        ShowLocalNoticeByType("存仓完成, 共存入 " .. tostring(queuedCount) .. " 件物品")
+    if not ok then
+        error(runError, 0)
     end
 end
 
