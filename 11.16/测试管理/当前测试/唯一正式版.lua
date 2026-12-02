@@ -223,7 +223,7 @@ end
 -- Opcode 174写入false，Opcode 110写入true；Opcode 292返回寄存器2中的布尔结果。
 -- closure_root_43_1为原型路径合成定位名，不冒充原始函数名。
 local function closure_root_43_1(a, b)
-    return a.dist >= b.dist
+    return a.dist > b.dist
 end
 
 
@@ -491,7 +491,7 @@ local function forgeZodiac()
     -- 若背包中已有对应生肖装备，则先使用该物品。
     local item = Nested_find(prefix)
     if item then
-        SL.UseItemByIndex(item.Index)
+        SL:UseItemByIndex(item.Index)
         PrintLog("使用背包生肖装备：" .. item.Name)
     end
 
@@ -1504,7 +1504,7 @@ local function FindMonsterCandidates()
     end
 
     table.sort(candidates, function(left, right)
-        return left._distance <= right._distance
+        return left._distance < right._distance
     end)
 
     local result = {}
@@ -1896,7 +1896,7 @@ end
 -- 与11.2同名函数结构吻合；保留原版对SL.Print的存在性检查，不擅自补造输出调用。
 function PrintLog(value, ...)
     if type(value) == "table" then
-        SL.dump(value, "【超本】")
+        SL:dump(value, "【超本】")
         return
     end
 
@@ -1988,6 +1988,8 @@ local function DiuItems(mode)
 
     state.isDiuing = true
 
+    -- 保护整个丢弃主体：无论中途哪个引擎调用抛错，都先释放忙碌标志，再向上抛出原错误。
+    local ok, runError = pcall(function()
     local _, groundItemCount = GetDroppedItems()
     if not groundItemCount then
         groundItemCount = 0
@@ -2095,6 +2097,13 @@ local function DiuItems(mode)
 
     notify("共丢弃 " .. sentCount .. " 件物品")
     state.isDiuing = false
+    end)
+
+    -- 统一清理，保留原有异常可见性，不静默吞掉错误。
+    state.isDiuing = false
+    if not ok then
+        error(runError, 0)
+    end
 end
 
 
@@ -2607,7 +2616,7 @@ function onDamageMsg(arg1, messageJson)
     end
 
     local decodeOK, message = pcall(function()
-        return SL.JsonDecode(messageJson)
+        return SL:JsonDecode(messageJson)
     end)
     if not decodeOK or type(message) ~= "table" then
         return
@@ -6378,7 +6387,7 @@ local function inputNumber(title, initialPrice, onConfirm, itemName, useStackQua
         18, "#ffffff", "单价"
     )
     local priceInput = GUI:TextInput_Create(
-        panel, "numInputEdit", 90, 150, 340, 40
+        panel, "numInputEdit", 90, 150, 340, 40, 16
     )
     GUI:TextInput_setInputMode(priceInput, 2)
     GUI:TextInput_setFontColor(priceInput, "#ffffff")
@@ -6392,7 +6401,7 @@ local function inputNumber(title, initialPrice, onConfirm, itemName, useStackQua
             18, "#ffffff", "物品名称"
         )
         nameInput = GUI:TextInput_Create(
-            panel, "numInputName", 90, 92, 340, 36
+            panel, "numInputName", 90, 92, 340, 36, 16
         )
         GUI:TextInput_setFontColor(nameInput, "#ffffff")
         GUI:TextInput_setString(nameInput, tostring(itemName))
