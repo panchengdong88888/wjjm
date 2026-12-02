@@ -69,3 +69,14 @@
 - 双余额及isHidden显示条件：由同日金币警告核验记录修正。
 - 唯一正式版未修改。
 - 候选需要重新执行Lua 5.1/5.4语法CI；游戏实机仍留待统一测试。
+
+
+## 六、Lua语法CI结果
+
+- 最终候选Blob：`2649997c8ae8a54302594357c2194b04fc5435c7`
+- GitHub Actions：`46800083962`
+- Lua 5.1：通过。
+- Lua 5.4：通过。
+- 运行记录：https://github.com/panchengdong88888/wjjm/actions/runs/46800083962
+
+CI只证明语法编译成功，不代表goldWarnBg在游戏UI中显示正常；实机验证仍留待统一测试。
