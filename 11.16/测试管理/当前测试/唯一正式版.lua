@@ -3349,13 +3349,19 @@ local function closure_root_15_1(capturedUpvalues)
                     end
 
                     local totalPrice = unitPrice * quantity
-                    local maxPrice = toNumber(SL:GetMetaValue("AUCTION_BIDPRICE_MAX"))
+                    local minPrice = toNumber(SL:GetMetaValue("AUCTION_BUYPRICE_MIN")) or 0
+                    if totalPrice < minPrice then
+                        callback(string.format("上架结束：一口价低于最低限制%d", minPrice))
+                        return
+                    end
+
+                    local maxPrice = toNumber(SL:GetMetaValue("AUCTION_BUYPRICE_MAX"))
                     if not maxPrice then
                         maxPrice = 2000000000
                     end
 
                     if totalPrice > maxPrice then
-                        -- 总价超出上限时调用父级结束回调并停止本轮上架。
+                        -- 总价超出一口价上限时调用父级结束回调并停止本轮上架。
                         callback("上架结束：总价超出上限")
                         return
                     end
@@ -3436,9 +3442,9 @@ local function startPutinGold(capturedUpvalues, unitPrice, currencyName, useStac
         return
     end
 
-    local minimumPrice = tonumber(SL:GetMetaValue("AUCTION_BIDPRICE_MIN")) or 0
-    if unitPrice < minimumPrice then
-        SL:ShowSystemTips(string.format("单价不能低于 %d", minimumPrice))
+    unitPrice = tonumber(unitPrice)
+    if not unitPrice or unitPrice <= 0 then
+        SL:ShowSystemTips("单价必须大于0")
         return
     end
 
