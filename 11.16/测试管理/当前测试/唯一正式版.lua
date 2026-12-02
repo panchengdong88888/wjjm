@@ -6952,6 +6952,87 @@ local function doInit_PlainButtons()
     -- 与正常整合版相同：按钮父节点是游戏UI顶层容器。
     local uiParent = GUI:Attach_UITop()
 
+    -- root/52槽215–274：金币警告面板。坐标、尺寸、文字及背景参数按原始指令恢复。
+    -- 当前主界面统一使用本段已取得的uiParent；原始Attach_UITop实参差异保留在历史记录中。
+    local screenW = MainLeftBottom.a.screenW
+    local screenH = MainLeftBottom.a.screenH
+    local goldWarnX = (screenW - 460) / 2
+    local goldWarnY = (screenH - 220) / 2
+    local goldWarnBg = GUI:Layout_Create(
+        uiParent,
+        "goldWarnBg",
+        goldWarnX,
+        goldWarnY,
+        220,
+        220,
+        true
+    )
+    if goldWarnBg then
+        GUI:Layout_setBackGroundColorType(goldWarnBg, 1)
+        GUI:Layout_setBackGroundColor(goldWarnBg, "#000000")
+        GUI:Layout_setBackGroundColorOpacity(goldWarnBg, 200)
+
+        local goldWarnTxt = GUI:Text_Create(
+            goldWarnBg,
+            "goldWarnTxt",
+            110,
+            110,
+            30,
+            "#ff0000",
+            "金币不足10W\\n金币不足10W\\n金币不足10W\\n金币不足10W\\n金币不足10W"
+        )
+        MainLeftBottom.a.goldWarnBg = goldWarnBg
+        MainLeftBottom.a.goldWarnTxt = goldWarnTxt
+
+        GUI:setAnchorPoint(goldWarnTxt, 0.5, 0.5)
+        GUI:setVisible(goldWarnBg, false)
+    end
+
+    -- root/52槽275–361：苹果图背景及苹果图/见人跑状态文字。
+    -- 面板与金币警告面板同高、同尺寸，水平右移220+20像素。
+    local appleMapBg = GUI:Layout_Create(
+        uiParent,
+        "appleMapBg",
+        goldWarnX + 220 + 20,
+        goldWarnY,
+        220,
+        220,
+        true
+    )
+    if appleMapBg then
+        GUI:Layout_setBackGroundColorType(appleMapBg, 1)
+        GUI:Layout_setBackGroundColor(appleMapBg, "#000000")
+        GUI:Layout_setBackGroundColorOpacity(appleMapBg, 200)
+
+        local appleMapTxt = GUI:Text_Create(
+            appleMapBg,
+            "appleMapTxt",
+            110,
+            110,
+            28,
+            "#00ff00",
+            "开苹果图中\\n开苹果图中\\n开苹果图中"
+        )
+        MainLeftBottom.a.appleMapTxt = appleMapTxt
+        GUI:setAnchorPoint(appleMapTxt, 0.5, 0.5)
+
+        local cruiseTxt = GUI:Text_Create(
+            appleMapBg,
+            "cruiseTxt",
+            110,
+            60,
+            28,
+            "#ffff00",
+            "开见人跑中\\n开见人跑中\\n开见人跑中"
+        )
+        MainLeftBottom.a.cruiseTxt = cruiseTxt
+        GUI:setAnchorPoint(cruiseTxt, 0.5, 0.5)
+        GUI:setVisible(cruiseTxt, false)
+
+        MainLeftBottom.a.appleMapBg = appleMapBg
+        GUI:setVisible(appleMapBg, false)
+    end
+
     -- 11.16 root/52槽364–455：按加密原型指令恢复金币、元宝、战力信息区。
     -- Layout_Create参数及三个Text_Create的名称、坐标、字号、颜色、锚点均来自原始物理指令。
     local infoBg = GUI:Layout_Create(
@@ -7327,10 +7408,13 @@ end
 -- 不创建重复控件。隐藏条件沿用回调指令中的isHidden状态。
 local function UpdateGoldWarning_11_16(panelState, goldWarningBg)
     local gold = GetGoldAmount_11_16()
-    -- 注意：本模块isHidden的历史语义与变量名相反：true表示界面当前可见。
-    -- 只有金币低于10万且主界面处于可见态时，才显示金币警告。
+    -- 原始root/52/23槽113–128是双来源门槛：
+    -- 普通金币和ITEM_COUNT索引3都低于10万，且isHidden=true（主界面实际可见）才显示。
+    local boundGold = tonumber(SL:GetMetaValue("ITEM_COUNT", 3)) or 0
+    local panelVisible = panelState ~= nil and panelState.isHidden == true
     local shouldShow = gold < 100000
-        and (not panelState or panelState.isHidden == true)
+        and boundGold < 100000
+        and panelVisible
 
     if goldWarningBg then
         GUI:setVisible(goldWarningBg, shouldShow)
@@ -7338,6 +7422,7 @@ local function UpdateGoldWarning_11_16(panelState, goldWarningBg)
 
     if panelState then
         panelState.goldAmount = gold
+        panelState.boundGoldAmount = boundGold
         panelState.goldWarningVisible = shouldShow
     end
 
@@ -7809,21 +7894,33 @@ MainLeftBottom.startInfoRefresh_11_16 = function()
             return
         end
 
-        -- 暂时只刷新金币、元宝、战力文字，不重复发送战力请求。
-        -- 已验证单次请求时战力显示正常，NPC界面也正常。
+        -- 纯显示定时器：只刷新显示控件，不启动邮件、商城购买或剑灵等业务。
+        -- 战力由消息包装器写入root52ModuleState.combatPower；这里仅读取显示。
+        if state.infoGoldTxt and state.infoYuanbaoTxt and state.infoPowerTxt then
+            pcall(
+                UpdateMainInfoTexts_11_16,
+                root52ModuleState,
+                nil,
+                state.infoGoldTxt,
+                state.infoYuanbaoTxt,
+                state.infoPowerTxt
+            )
+        end
 
-        -- 战力由消息包装器写入同一moduleState.combatPower，显示时从该表读取。
-        local ok = pcall(
-            UpdateMainInfoTexts_11_16,
-            root52ModuleState,
-            nil,
-            state.infoGoldTxt,
-            state.infoYuanbaoTxt,
-            state.infoPowerTxt
-        )
-        if not ok then
-            -- 单次刷新异常不应中断游戏UI或定时器。
-            return
+        -- 金币预警独立刷新；接口或数据异常不会中断其他显示更新。
+        if state.goldWarnBg then
+            pcall(UpdateGoldWarning_11_16, state, state.goldWarnBg)
+        end
+
+        -- 苹果图/见人跑文字使用同一界面状态表中的真实控件引用。
+        if state.appleMapBg or state.appleMapTxt or state.cruiseTxt then
+            pcall(
+                UpdateAppleCruiseStatusUI_11_16,
+                state,
+                state.appleMapBg,
+                state.appleMapTxt,
+                state.cruiseTxt
+            )
         end
     end
 
