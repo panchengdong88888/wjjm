@@ -7600,6 +7600,7 @@ local function MaintainWeaponLuck_11_16()
 
     local used, itemOrReason = TryUseBlessingOil_11_16()
     if used then
+        PrintLog(string.format("武器幸运%d<3，使用祝福油", luck))
         return true, "used", itemOrReason, luck
     end
     if itemOrReason ~= "not_found" then
@@ -7610,8 +7611,11 @@ local function MaintainWeaponLuck_11_16()
     -- BuyStoreItem为本版已恢复的商城购买主体，按物品名购买1个。
     local buyOK, buyResult = BuyStoreItem("祝福油", 1)
     if buyOK then
+        PrintLog(string.format("武器幸运%d<3，商城购买祝福油", luck))
         return true, "purchased", buyResult, luck
     end
+
+    PrintLog(string.format("购买祝福油失败：%s", tostring(buyResult)))
     return false, "purchase_failed", tostring(buyResult), luck
 end
 
