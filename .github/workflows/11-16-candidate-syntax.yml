@@ -1,0 +1,24 @@
+name: 11.16 candidate Lua syntax matrix
+
+on:
+  push:
+    paths:
+      - "11.16/测试管理/当前测试/唯一正式版_剑灵请求调度测试版.lua"
+      - ".github/workflows/11-16-candidate-syntax.yml"
+  workflow_dispatch:
+
+jobs:
+  lua-syntax:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        luaVersion: ["5.1", "5.4"]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Lua ${{ matrix.luaVersion }}
+        uses: leafo/gh-actions-lua@v10
+        with:
+          luaVersion: ${{ matrix.luaVersion }}
+      - name: Compile sword request candidate
+        run: luac -p "11.16/测试管理/当前测试/唯一正式版_剑灵请求调度测试版.lua"
