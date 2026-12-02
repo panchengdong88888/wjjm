@@ -3303,7 +3303,8 @@ local function closure_root_15_1(capturedUpvalues)
     local useStackQuantity = capturedUpvalues[3]
     local unitPrice = capturedUpvalues[4]
     local logFunction = capturedUpvalues[5] -- 父级H[3]，词法身份未确认
-    local callback = capturedUpvalues[6] -- 父级H[0]
+    local callback = capturedUpvalues[6] -- 父级H[0]结束回调
+    local currencyID = capturedUpvalues[7]
 
     local toNumber = tonumber
 
@@ -3320,8 +3321,8 @@ local function closure_root_15_1(capturedUpvalues)
     end
 
     if listedCount >= shelfLimit then
-        -- 原VM在此处调用H[0]，按原始Upvalue索引保留。
-        SL("上架结束：拍卖行货架已满")
+        -- 货架已满时调用父级结束回调，清除上架定时器并显示提示。
+        callback("上架结束：拍卖行货架已满")
         return
     end
 
@@ -3354,8 +3355,8 @@ local function closure_root_15_1(capturedUpvalues)
                     end
 
                     if totalPrice > maxPrice then
-                        -- 与slot98–100相同，保留H[0]调用形态。
-                        SL("上架结束：总价超出上限")
+                        -- 总价超出上限时调用父级结束回调并停止本轮上架。
+                        callback("上架结束：总价超出上限")
                         return
                     end
 
@@ -3373,7 +3374,7 @@ local function closure_root_15_1(capturedUpvalues)
                         quantity,
                         0,
                         totalPrice,
-                        callback,
+                        currencyID,
                         100
                     )
                     return
@@ -3382,8 +3383,8 @@ local function closure_root_15_1(capturedUpvalues)
         end
     end
 
-    -- 未找到符合名称且未绑定的物品。VM slot73–77直接调用H[0]。
-    SL("上架结束：背包已无" .. tostring(currencyName or ""))
+    -- 未找到符合名称且未绑定的物品，调用父级结束回调停止定时器。
+    callback("上架结束：背包已无" .. tostring(currencyName or ""))
 end
 
 -- 11.16 root/15/0：19条物理指令、1个显式参数、2个upvalue。
@@ -3429,6 +3430,11 @@ local function startPutinGold(capturedUpvalues, unitPrice, currencyName, useStac
         SL:ShowSystemTips("未获取到拍卖行货币")
         return
     end
+    local currencyID = tonumber(auctionMoney)
+    if currencyID == nil then
+        SL:ShowSystemTips("拍卖行货币ID无效")
+        return
+    end
 
     local minimumPrice = tonumber(SL:GetMetaValue("AUCTION_BIDPRICE_MIN")) or 0
     if unitPrice < minimumPrice then
@@ -3457,6 +3463,7 @@ local function startPutinGold(capturedUpvalues, unitPrice, currencyName, useStac
         unitPrice,
         printLog,
         callback,
+        currencyID,
     })
 
     SL:RequestAuctionPutList(1)
@@ -3475,18 +3482,8 @@ end
 -- 未找到时返回配置列表第一项的ID。按本版Opcode分支/循环/返回槽整理。
 -- ============================================================================
 local function helper_root_76()
-    local auctionMoney = SL:GetMetaValue("AUCTION_MONEY")
-    if not auctionMoney then
-        auctionMoney = {}
-    end
-
-    for _, moneyInfo in ipairs(auctionMoney) do
-        if moneyInfo.name == "元宝" then
-            return moneyInfo.id
-        end
-    end
-
-    return auctionMoney[1].id
+    -- 3.40.x文档明确AUCTION_MONEY直接返回拍卖行货币ID（整数），不是货币列表。
+    return tonumber(SL:GetMetaValue("AUCTION_MONEY"))
 end
 
 
