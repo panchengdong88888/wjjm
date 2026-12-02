@@ -2956,7 +2956,7 @@ function Builtsetting()
 
     -- PC32-PC40：高帧率设置。新版字节码参数为{0}，提示文字为“开启高帧率”。
     CHANGE_SETTING(1002, {0})
-    ShowLocalNoticeByType("关闭高帧率")
+    ShowLocalNoticeByType("开启高帧率")
 
     -- PC41-PC49：人物简装。
     CHANGE_SETTING(57, {0})
