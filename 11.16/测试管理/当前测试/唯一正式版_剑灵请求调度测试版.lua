@@ -6936,7 +6936,7 @@ local function doInit_PlainButtons()
             110,
             30,
             "#ff0000",
-            "金币不足10W\\n金币不足10W\\n金币不足10W\\n金币不足10W\\n金币不足10W"
+            "金币不足10W\n金币不足10W\n金币不足10W\n金币不足10W\n金币不足10W"
         )
         MainLeftBottom.a.goldWarnBg = goldWarnBg
         MainLeftBottom.a.goldWarnTxt = goldWarnTxt
