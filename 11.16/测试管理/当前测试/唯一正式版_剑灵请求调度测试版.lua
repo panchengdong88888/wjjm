@@ -7420,6 +7420,7 @@ local function RequestAncientSwordData_11_16(moduleState, panelState, now)
         return false, "already_done", swordLevel
     end
 
+    -- 原始槽314–327：先处理已有请求，未满10秒时直接返回；超时才清除pending。
     if moduleState.swordPullPending then
         local requestedAt = tonumber(moduleState.swordReqAt) or now
         if now - requestedAt < 10 then
@@ -7428,9 +7429,21 @@ local function RequestAncientSwordData_11_16(moduleState, panelState, now)
         moduleState.swordPullPending = false
     end
 
+    -- 原始槽330–343：pending检查之后再判断打造后的刷新计划。
+    local refreshAt = tonumber(moduleState.swordRefreshAt)
+    if moduleState.swordRefreshAt ~= nil then
+        if not refreshAt then
+            return false, "invalid_refresh_at", swordLevel
+        end
+        if now < refreshAt then
+            return false, "refresh_wait", swordLevel
+        end
+        moduleState.swordRefreshAt = nil
+    end
+
     -- 原始顺序：先登记请求状态，再发送12174，避免同步响应先于pending登记。
-    moduleState.swordPullPending = true
     moduleState.swordReqAt = now
+    moduleState.swordPullPending = true
     -- 原始槽348–356：LuaSendMsg(9002,12174,1,2,3,"",0)。
     LuaSendMsg(9002, 12174, 1, 2, 3, "", 0)
     return true, "request_sent", swordLevel
@@ -7786,22 +7799,7 @@ local function ProcessAncientSwordRequestTick_11_16(moduleState, panelState, now
     panelState = panelState or MainLeftBottom.a
     now = tonumber(now) or os.time()
 
-    if panelState.swordDone then
-        return false, "already_done"
-    end
-
-    -- 原始字段宿主已确认是root52ModuleState独立状态表。
-    local refreshAt = tonumber(moduleState.swordRefreshAt)
-    if moduleState.swordRefreshAt ~= nil then
-        if not refreshAt then
-            return false, "invalid_refresh_at"
-        end
-        if now < refreshAt then
-            return false, "refresh_wait"
-        end
-        moduleState.swordRefreshAt = nil
-    end
-
+    -- 请求状态、pending超时及swordRefreshAt门槛统一由原始顺序对应的请求函数处理。
     return RequestAncientSwordData_11_16(moduleState, panelState, now)
 end
 
