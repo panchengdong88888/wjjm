@@ -6911,6 +6911,40 @@ local function doInit_PlainButtons()
     -- 与正常整合版相同：按钮父节点是游戏UI顶层容器。
     local uiParent = GUI:Attach_UITop()
 
+    -- root/52槽215–274：原版金币警告面板。创建结果保存到MainLeftBottom.a，
+    -- 与root/52/23的H[0]回调读取的是同一个状态表。
+    local screenW = MainLeftBottom.a.screenW
+    local screenH = MainLeftBottom.a.screenH
+    local goldWarnBg = GUI:Layout_Create(
+        uiParent,
+        "goldWarnBg",
+        (screenW - 460) / 2,
+        (screenH - 220) / 2,
+        220,
+        220,
+        true
+    )
+    if goldWarnBg then
+        GUI:Layout_setBackGroundColorType(goldWarnBg, 1)
+        GUI:Layout_setBackGroundColor(goldWarnBg, "#000000")
+        GUI:Layout_setBackGroundColorOpacity(goldWarnBg, 200)
+
+        local goldWarnTxt = GUI:Text_Create(
+            goldWarnBg,
+            "goldWarnTxt",
+            110,
+            110,
+            30,
+            "#ff0000",
+            "金币不足10W\\n金币不足10W\\n金币不足10W\\n金币不足10W\\n金币不足10W"
+        )
+        MainLeftBottom.a.goldWarnBg = goldWarnBg
+        MainLeftBottom.a.goldWarnTxt = goldWarnTxt
+
+        GUI:setAnchorPoint(goldWarnTxt, 0.5, 0.5)
+        GUI:setVisible(goldWarnBg, false)
+    end
+
     -- 11.16 root/52槽364–455：按加密原型指令恢复金币、元宝、战力信息区。
     -- Layout_Create参数及三个Text_Create的名称、坐标、字号、颜色、锚点均来自原始物理指令。
     local infoBg = GUI:Layout_Create(
