@@ -7490,14 +7490,9 @@ end
 -- 两个连续分支分别检查对应解封石库存；消息号/参数来自本版物理槽位。
 -- sealPanelAt的节流门控属于父回调状态机，本辅助函数不自行猜测冷却秒数。
 local function RequestAncientSwordSeal_11_16(moduleState)
-    -- 同一文件root/52/14对12000解封面板消息使用2秒节流；
-    -- root/52/23对应状态字段为sealPanelAt，故在有共享状态时沿用该门控。
-    local now = os.time()
-    if moduleState and moduleState.sealPanelAt
-        and now - moduleState.sealPanelAt <= 2
-    then
-        return {}, "cooldown"
-    end
+    -- root/52/23的sealPanelAt是写给root/52/14的12000响应抑制门控，
+    -- 不是发送请求前的2秒冷却；原始顺序为每次发送前先写入当前时间。
+    moduleState = moduleState or root52ModuleState
 
     local requests = {
         { itemName = "噬魂邪刀解封石", weaponName = "噬魂邪刀" },
@@ -7508,13 +7503,10 @@ local function RequestAncientSwordSeal_11_16(moduleState)
     for _, request in ipairs(requests) do
         local count = tonumber(SL:GetMetaValue("ITEM_COUNT", request.itemName)) or 0
         if count > 0 then
+            moduleState.sealPanelAt = os.time()
             LuaSendMsg(9002, 12010, 1, 2, 3, request.weaponName, 12)
             sent[#sent + 1] = request.weaponName
         end
-    end
-
-    if moduleState and #sent > 0 then
-        moduleState.sealPanelAt = now
     end
 
     return sent, #sent > 0 and "sent" or "no_seal_stone"
