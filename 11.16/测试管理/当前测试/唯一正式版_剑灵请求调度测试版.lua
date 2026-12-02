@@ -7447,42 +7447,40 @@ local function CheckAncientSwordMaterials_11_16(materialList)
         return false, { "缺少升级材料配置" }, 0
     end
 
-    local missing = {}
     local checked = 0
 
     for _, material in ipairs(materialList) do
         if type(material) ~= "table" then
-            missing[#missing + 1] = "缺少升级材料配置"
+            return false, { "缺少升级材料配置" }, checked
+        end
+
+        local itemName = tostring(material[1] or "")
+        local required = tonumber(material[2]) or 0
+
+        local current
+        if itemName == "金币" then
+            current = GetGoldAmount_11_16()
         else
-            local itemName = tostring(material[1] or "")
-            local required = tonumber(material[2]) or 0
+            current = tonumber(
+                SL:GetMetaValue("ITEM_COUNT", itemName)
+            ) or 0
+        end
 
-            if itemName == "" or required <= 0 then
-                missing[#missing + 1] = "缺少升级材料配置"
-            else
-                local current
-                if itemName == "金币" then
-                    current = GetGoldAmount_11_16()
-                else
-                    current = tonumber(
-                        SL:GetMetaValue("ITEM_COUNT", itemName)
-                    ) or 0
-                end
-
-                checked = checked + 1
-                if current < required then
-                    missing[#missing + 1] = string.format(
-                        "%s不足(%d/%d)",
-                        itemName,
-                        current,
-                        required
-                    )
-                end
-            end
+        checked = checked + 1
+        if current < required then
+            return false, {
+                string.format(
+                    "%s不足(%d/%d)",
+                    itemName,
+                    current,
+                    required
+                )
+            }, checked
         end
     end
 
-    return #missing == 0 and checked > 0, missing, checked
+    -- 原始逻辑遍历空材料表时不会判缺料，而是继续后续打造流程。
+    return true, {}, checked
 end
 
 
