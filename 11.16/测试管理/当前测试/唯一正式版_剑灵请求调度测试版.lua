@@ -7681,23 +7681,19 @@ local function ProcessMainLeftBottomMaintenance_11_16(moduleState, panelState, m
     moduleState = moduleState or root52ModuleState
     panelState = panelState or MainLeftBottom.a
     controls = controls or {}
-    local applePurchaseOK, applePurchaseDetail =
-        TryBuyAppleItem_11_16(panelState, PrintLog)
 
-    local swordRequestOK, swordRequestStatus, swordLevel =
-        RequestAncientSwordData_11_16(moduleState, panelState)
+    -- 按原始root/52/23物理顺序：邮件维护、先使用已有苹果，再处理剑灵与武器幸运。
     local result = {
         mailList = RunMailMaintenance_11_16(),
         appleUsed = TryUseAppleItem_11_16(),
-        applePurchase = {
-            ok = applePurchaseOK,
-            detail = applePurchaseDetail,
-        },
-        swordDataRequest = {
-            ok = swordRequestOK,
-            status = swordRequestStatus,
-            level = swordLevel,
-        },
+    }
+
+    local swordRequestOK, swordRequestStatus, swordLevel =
+        RequestAncientSwordData_11_16(moduleState, panelState)
+    result.swordDataRequest = {
+        ok = swordRequestOK,
+        status = swordRequestStatus,
+        level = swordLevel,
     }
 
     local luckOK, luckStatus, luckDetail, luckValue = MaintainWeaponLuck_11_16()
@@ -7708,6 +7704,15 @@ local function ProcessMainLeftBottomMaintenance_11_16(moduleState, panelState, m
         value = luckValue,
     }
 
+    -- 原始苹果商城购买分支位于武器幸运分支之后。
+    local applePurchaseOK, applePurchaseDetail =
+        TryBuyAppleItem_11_16(panelState, PrintLog)
+    result.applePurchase = {
+        ok = applePurchaseOK,
+        detail = applePurchaseDetail,
+    }
+
+    -- 原始古剑解封请求位于苹果商城购买分支之后。
     local sealSent, sealStatus = RequestAncientSwordSeal_11_16(moduleState)
     result.seal = {
         sent = sealSent,
