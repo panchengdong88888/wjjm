@@ -7488,7 +7488,7 @@ end
 
 -- root/52/23槽846–896：两种上古神剑解封请求。
 -- 两个连续分支分别检查对应解封石库存；消息号/参数来自本版物理槽位。
--- sealPanelAt的节流门控属于父回调状态机，本辅助函数不自行猜测冷却秒数。
+-- 每个库存分支均在发送前写sealPanelAt，供12000响应侧执行2秒抑制。
 local function RequestAncientSwordSeal_11_16(moduleState)
     -- root/52/23的sealPanelAt是写给root/52/14的12000响应抑制门控，
     -- 不是发送请求前的2秒冷却；原始顺序为每次发送前先写入当前时间。
