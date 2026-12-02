@@ -6207,7 +6207,7 @@ end
 -- 11.16 root/52/14：NetworkUtil.OnLuaMessage包装回调（174个物理槽位，6个显式参数，3个upvalue）。
 -- root/52槽465创建childIndex=14；槽466/467分别从父H[3]/H[0]捕获，
 -- 槽468从父局部寄存器N[15]捕获。
--- root/52 H[3]=MainLeftBottom，H[0]=PrintLog；父N[15]是原SL.NetworkUtil.OnLuaMessage处理器。
+-- root/52 H[3]=root52ModuleState，H[0]=PrintLog；父N[15]是原SL.NetworkUtil.OnLuaMessage处理器。
 -- 原始局部函数符号名未知，make_helper_root_52_14为原型路径合成定位名。
 local function make_helper_root_52_14(capturedModuleState, capturedPrintLog, originalOnLuaMessage)
     return function(arg0, messageId, arg2, arg3, arg4, payload)
@@ -6216,7 +6216,7 @@ local function make_helper_root_52_14(capturedModuleState, capturedPrintLog, ori
         if messageId == 12170 and payload then
             local decodeOk, swordData = pcall(SL.JsonDecode, SL, payload, false)
             if decodeOk and type(swordData) == "table" then
-                -- 原始root/52/23捕获H[1]是MainLeftBottom模块表；
+                -- 原始root/52/23捕获H[1]是root52ModuleState独立状态表；
                 -- 剑灵数据、pending及打造时间戳统一保存在该表。
                 local swordMain = capturedModuleState
                 local wasSwordPullPending = swordMain.swordPullPending
@@ -7399,7 +7399,7 @@ end
 -- 仅负责等级上限与12174数据请求；材料表遍历和12171打造由后续函数补齐，
 -- 不在材料配置结构未闭合时发起打造。
 local function RequestAncientSwordData_11_16(moduleState, panelState, now)
-    -- 原始root/52/23的H[1]捕获对象是MainLeftBottom模块表。
+    -- 原始root/52/23的H[1]捕获对象是root52ModuleState独立状态表。
     moduleState = moduleState or root52ModuleState
     panelState = panelState or MainLeftBottom.a
     now = tonumber(now) or os.time()
@@ -7800,7 +7800,7 @@ local function ProcessAncientSwordRequestTick_11_16(moduleState, panelState, now
         return false, "already_done"
     end
 
-    -- 原始字段宿主已确认是MainLeftBottom模块表，不是root52ModuleState。
+    -- 原始字段宿主已确认是root52ModuleState独立状态表。
     local refreshAt = tonumber(moduleState.swordRefreshAt)
     if moduleState.swordRefreshAt ~= nil then
         if not refreshAt then
