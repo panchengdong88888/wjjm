@@ -7428,10 +7428,11 @@ local function RequestAncientSwordData_11_16(moduleState, panelState, now)
         moduleState.swordPullPending = false
     end
 
-    -- 原始槽348–356：LuaSendMsg(9002,12174,1,2,3,"",0)。
-    LuaSendMsg(9002, 12174, 1, 2, 3, "", 0)
+    -- 原始顺序：先登记请求状态，再发送12174，避免同步响应先于pending登记。
     moduleState.swordPullPending = true
     moduleState.swordReqAt = now
+    -- 原始槽348–356：LuaSendMsg(9002,12174,1,2,3,"",0)。
+    LuaSendMsg(9002, 12174, 1, 2, 3, "", 0)
     return true, "request_sent", swordLevel
 end
 
@@ -7791,7 +7792,7 @@ end
 -- 避免每秒连带运行邮件、苹果商城、武器幸运、古剑解封等其他业务。
 -- swordRefreshAt为空时允许启动时首次拉取；存在时必须等到到期才继续请求。
 local function ProcessAncientSwordRequestTick_11_16(moduleState, panelState, now)
-    moduleState = moduleState or root52ModuleState
+    moduleState = moduleState or MainLeftBottom
     panelState = panelState or MainLeftBottom.a
     now = tonumber(now) or os.time()
 
@@ -7826,7 +7827,7 @@ MainLeftBottom.a.startSwordRequestRefresh_11_16 = function()
     local callback = function()
         local ok, requestOK, requestStatus = pcall(
             ProcessAncientSwordRequestTick_11_16,
-            root52ModuleState,
+            MainLeftBottom,
             MainLeftBottom.a,
             os.time()
         )
