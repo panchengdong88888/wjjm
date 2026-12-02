@@ -180,7 +180,7 @@ end
 
 -- 原型 root/52/25：读取并调用全局 startAppleMap。
 local function closure_root_52_25()
-    startAppleMap()
+    return startAppleMap()
 end
 
 -- 原型 root/52/30：读取并调用全局 startPutoutAll。
