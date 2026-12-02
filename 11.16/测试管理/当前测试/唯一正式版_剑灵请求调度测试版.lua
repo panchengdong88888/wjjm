@@ -7525,7 +7525,7 @@ end
 -- ============================================================================
 
 -- root/52/23槽505–645：武器幸运值读取与祝福油使用子流程。
--- 装备数据来自EQUIP_DATA[1]；幸运值优先读取Luck字段，若字段缺失，
+-- 装备数据来自SL:GetMetaValue("EQUIP_DATA", 1)；幸运值优先读取Luck字段，若字段缺失，
 -- 则遍历Values数组，按原型常量Id=59读取对应Value。
 local function GetWeaponLuck_11_16()
     local weapon = SL:GetMetaValue("EQUIP_DATA", 1)
