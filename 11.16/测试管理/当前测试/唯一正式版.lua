@@ -7552,11 +7552,10 @@ end
 -- ============================================================================
 
 -- root/52/23槽505–645：武器幸运值读取与祝福油使用子流程。
--- 装备数据来自EQUIP_DATA[1]；幸运值优先读取Luck字段，若字段缺失，
--- 则遍历Values数组，按原型常量Id=59读取对应Value。
+-- 3.40.x的EQUIP_DATA按装备位返回单件装备数据；此处第1装备位按原业务用途读取武器。
+-- 幸运值优先读取Luck字段，若字段缺失，则遍历Values数组，按原型常量Id=59读取对应Value。
 local function GetWeaponLuck_11_16()
-    local equipData = SL:GetMetaValue("EQUIP_DATA")
-    local weapon = type(equipData) == "table" and equipData[1] or nil
+    local weapon = SL:GetMetaValue("EQUIP_DATA", 1)
     if type(weapon) ~= "table" then
         return nil
     end
