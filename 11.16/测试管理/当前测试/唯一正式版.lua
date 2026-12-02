@@ -3821,7 +3821,7 @@ local function helper_root_52_3_0(buyStoreItem, showLocalNotice, timerState, unu
         if goldCount > 1100000 then
             local buyOK, buyResult = buyStoreItem("金条", 1)
             if buyOK then
-                showLocalNotice("买金条成功，当前金币：%d", goldCount)
+                showLocalNotice(string.format("买金条成功，当前金币：%d", goldCount))
             else
                 SL:ShowSystemTips(string.format("买金条失败：%s", tostring(buyResult)))
                 if timerState.buygold110Timer then
@@ -4777,7 +4777,7 @@ local function MakeBuyGold500WTimerCallback_11_16(
         if goldCount > 5000000 then
             local buyOK, buyResult = buyStoreItem("金条", 1)
             if buyOK then
-                showLocalNotice("买金条成功，当前金币：%d", goldCount)
+                showLocalNotice(string.format("买金条成功，当前金币：%d", goldCount))
             else
                 SL:ShowSystemTips(string.format("买金条失败：%s", tostring(buyResult)))
                 if timerState.buygoldTimer then
