@@ -7836,13 +7836,20 @@ MainLeftBottom.a.root52_23Callback = function()
     )
 end
 
--- 纯显示测试专用刷新器：每秒仅读取并更新金币、元宝、战力文本。
--- 不调用ProcessMainLeftBottomMaintenance，避免误启动邮件、苹果商城、剑灵等其他业务。
+-- 纯显示刷新器：每秒更新金币、元宝、战力、金币警告及苹果图/见人跑状态UI。
+-- 不调用ProcessMainLeftBottomMaintenance，避免误启动邮件、苹果商城购买、剑灵打造等业务。
 MainLeftBottom.startInfoRefresh_11_16 = function()
     local panelState = MainLeftBottom.a
-    if not panelState or not panelState.infoGoldTxt
-        or not panelState.infoYuanbaoTxt or not panelState.infoPowerTxt
-    then
+    if not panelState then
+        return false
+    end
+
+    local hasDisplayControl = panelState.infoGoldTxt
+        or panelState.infoYuanbaoTxt
+        or panelState.infoPowerTxt
+        or panelState.goldWarnBg
+        or panelState.appleMapBg
+    if not hasDisplayControl then
         return false
     end
 
@@ -7857,21 +7864,24 @@ MainLeftBottom.startInfoRefresh_11_16 = function()
             return
         end
 
-        -- 暂时只刷新金币、元宝、战力文字，不重复发送战力请求。
-        -- 已验证单次请求时战力显示正常，NPC界面也正常。
+        -- 战力由消息包装器写入root52ModuleState.combatPower；这里只读并显示，不发送请求。
+        if state.infoGoldTxt and state.infoYuanbaoTxt and state.infoPowerTxt then
+            pcall(
+                UpdateMainInfoTexts_11_16,
+                root52ModuleState,
+                nil,
+                state.infoGoldTxt,
+                state.infoYuanbaoTxt,
+                state.infoPowerTxt
+            )
+        end
 
-        -- 战力由消息包装器写入同一moduleState.combatPower，显示时从该表读取。
-        local ok = pcall(
-            UpdateMainInfoTexts_11_16,
-            root52ModuleState,
-            nil,
-            state.infoGoldTxt,
-            state.infoYuanbaoTxt,
-            state.infoPowerTxt
-        )
-        if not ok then
-            -- 单次刷新异常不应中断游戏UI或定时器。
-            return
+        -- 独立刷新两个纯显示分支；任何单项异常都不能中断其他UI刷新。
+        if state.goldWarnBg then
+            pcall(UpdateGoldWarning_11_16, state, state.goldWarnBg)
+        end
+        if state.appleMapBg or state.appleMapTxt or state.cruiseTxt then
+            pcall(UpdateAppleCruiseStatusUI_11_16, state)
         end
     end
 
