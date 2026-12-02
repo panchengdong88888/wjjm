@@ -7190,6 +7190,21 @@ local function doInit_PlainButtons()
     -- 本测试在首次战力请求前先完成同一绑定，避免请求闭包调用到nil全局函数。
     make_helper_root_52_11()
 
+    -- root/52/33：每日巡航协议定时器。
+    -- 原始捕获已由父级创建点与检查点111/200闭合：
+    -- [1]=初始nil日期标记，[2]=MainLeftBottom.a（含LuaSendMsg），[3]=PrintLog。
+    -- 原始父级每1秒调度一次，并将句柄保存在MainLeftBottom.a.cruiseTimer。
+    if MainLeftBottom.a.cruiseTimer then
+        SL:UnSchedule(MainLeftBottom.a.cruiseTimer)
+        MainLeftBottom.a.cruiseTimer = nil
+    end
+    local dailyCruiseCallback = MakeCruiseTimerCallback_11_16({
+        [1] = nil,
+        [2] = MainLeftBottom.a,
+        [3] = PrintLog,
+    })
+    MainLeftBottom.a.cruiseTimer = SL:Schedule(dailyCruiseCallback, 1.0)
+
     -- 恢复已实机验证通过的配置：先安装包装器，再只发送一次战力请求。
     InstallCombatPowerMessageHook_11_16()
     pcall(make_helper_root_52_35)
