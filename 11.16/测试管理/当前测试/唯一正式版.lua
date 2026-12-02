@@ -3640,6 +3640,11 @@ local function helper_root_33_1(capturedUpvalues)
     end
 
     if state.putoutTicks >= 40 and #putList == 0 then
+        -- Schedule是周期任务；满足完成条件后必须取消自身并清空句柄，避免每0.1秒重复提示。
+        if state.putoutTimer then
+            SL:UnSchedule(state.putoutTimer)
+            state.putoutTimer = nil
+        end
         SL:ShowSystemTips("下架完成：已无上架物品")
         SL:ShowSystemTips("下架结束")
         return
