@@ -7280,8 +7280,11 @@ end
 -- 不创建重复控件。隐藏条件沿用回调指令中的isHidden状态。
 local function UpdateGoldWarning_11_16(panelState, goldWarningBg)
     local gold = GetGoldAmount_11_16()
+    local boundGold = tonumber(SL:GetMetaValue("ITEM_COUNT", 3)) or 0
+    local isHidden = panelState ~= nil and panelState.isHidden == true
     local shouldShow = gold < 100000
-        and not (panelState and panelState.isHidden)
+        and boundGold < 100000
+        and isHidden
 
     if goldWarningBg then
         GUI:setVisible(goldWarningBg, shouldShow)
@@ -7289,6 +7292,7 @@ local function UpdateGoldWarning_11_16(panelState, goldWarningBg)
 
     if panelState then
         panelState.goldAmount = gold
+        panelState.boundGoldAmount = boundGold
         panelState.goldWarningVisible = shouldShow
     end
 
