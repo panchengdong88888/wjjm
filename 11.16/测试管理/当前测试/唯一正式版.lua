@@ -7327,8 +7327,10 @@ end
 -- 不创建重复控件。隐藏条件沿用回调指令中的isHidden状态。
 local function UpdateGoldWarning_11_16(panelState, goldWarningBg)
     local gold = GetGoldAmount_11_16()
+    -- 注意：本模块isHidden的历史语义与变量名相反：true表示界面当前可见。
+    -- 只有金币低于10万且主界面处于可见态时，才显示金币警告。
     local shouldShow = gold < 100000
-        and not (panelState and panelState.isHidden)
+        and (not panelState or panelState.isHidden == true)
 
     if goldWarningBg then
         GUI:setVisible(goldWarningBg, shouldShow)
@@ -7403,18 +7405,19 @@ local function UpdateAppleCruiseStatusUI_11_16(panelState, appleMapBg, appleMapT
         return
     end
 
-    local hidden = panelState.isHidden == true
+    -- 与MainLeftBottom.a.show/hide保持同一语义：isHidden=true代表界面可见。
+    local panelVisible = panelState.isHidden == true
     local appleRunning = panelState.appleMapRunning == true
     if appleMapBg then
-        GUI:setVisible(appleMapBg, appleRunning and not hidden)
+        GUI:setVisible(appleMapBg, appleRunning and panelVisible)
     end
 
     if appleMapTxt then
-        GUI:setVisible(appleMapTxt, not hidden)
+        GUI:setVisible(appleMapTxt, panelVisible)
     end
 
     if cruiseTxt then
-        GUI:setVisible(cruiseTxt, panelState.cruiseRunTimer ~= nil and not hidden)
+        GUI:setVisible(cruiseTxt, panelState.cruiseRunTimer ~= nil and panelVisible)
         if panelState.cruiseRunTimer then
             GUI:setPositionY(cruiseTxt, 160)
         else
