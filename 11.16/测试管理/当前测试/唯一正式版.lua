@@ -3470,7 +3470,7 @@ local function startPutinGold(capturedUpvalues, unitPrice, currencyName, useStac
     end
 
     local callback = capturedUpvalues[1]
-    local putinCallback = closure_root_15_1({
+    local putinCallbackUpvalues = {
         SL,
         currencyName,
         useStackQuantity,
@@ -3478,7 +3478,12 @@ local function startPutinGold(capturedUpvalues, unitPrice, currencyName, useStac
         printLog,
         callback,
         currencyID,
-    })
+    }
+    -- root/15/1是单轮检查函数，不是返回闭包的工厂；
+    -- Schedule需要接收无参函数，因此在此包装成每次tick执行一轮检查。
+    local putinCallback = function()
+        closure_root_15_1(putinCallbackUpvalues)
+    end
 
     SL:RequestAuctionPutList(1)
 
