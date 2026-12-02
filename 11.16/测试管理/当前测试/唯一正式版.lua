@@ -2869,6 +2869,13 @@ function DestroyUI()
         mainState.resTimer = nil
     end
 
+    -- 与资源窗口刷新定时器一样，销毁界面时必须停止金币/元宝/战力刷新。
+    if mainState.infoRefreshTimer then
+        SL:UnSchedule(mainState.infoRefreshTimer)
+        mainState.infoRefreshTimer = nil
+    end
+    mainState.infoRefreshStarted = false
+
     mainState.resWin = nil
     GUI:Win_CloseAll()
 
@@ -2899,7 +2906,7 @@ function ShowHideAllButtons()
     local timerFields = {
         "rewardTimer", "cruiseTimer", "appleMapTimer", "buygoldTimer",
         "putinTimer", "putoutTimer", "cruiseRunTimer",
-        "forgeZodiacTimer", "newzoneTimer",
+        "forgeZodiacTimer", "newzoneTimer", "infoRefreshTimer",
     }
     for _, field in ipairs(timerFields) do
         local timer = state[field] or _G[field]
@@ -2909,6 +2916,7 @@ function ShowHideAllButtons()
             _G[field] = nil
         end
     end
+    state.infoRefreshStarted = false
 
     state.forgeZodiac = false
     state.appleMap = false
