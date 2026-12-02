@@ -7603,7 +7603,7 @@ local function TryUseBlessingOil_11_16()
         return false, "not_found"
     end
 
-    local makeIndex = MakeIndex(item.Name)
+    local makeIndex = item.MakeIndex
     if makeIndex == nil then
         return false, "invalid_index"
     end
