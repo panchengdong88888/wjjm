@@ -6915,11 +6915,13 @@ local function doInit_PlainButtons()
     -- 与root/52/23的H[0]回调读取的是同一个状态表。
     local screenW = MainLeftBottom.a.screenW
     local screenH = MainLeftBottom.a.screenH
+    local goldWarnX = (screenW - 460) / 2
+    local goldWarnY = (screenH - 220) / 2
     local goldWarnBg = GUI:Layout_Create(
         uiParent,
         "goldWarnBg",
-        (screenW - 460) / 2,
-        (screenH - 220) / 2,
+        goldWarnX,
+        goldWarnY,
         220,
         220,
         true
@@ -6943,6 +6945,50 @@ local function doInit_PlainButtons()
 
         GUI:setAnchorPoint(goldWarnTxt, 0.5, 0.5)
         GUI:setVisible(goldWarnBg, false)
+    end
+
+    -- root/52槽275–361：appleMapBg及两个状态文字控件，与goldWarnBg横向相邻。
+    local appleMapBg = GUI:Layout_Create(
+        uiParent,
+        "appleMapBg",
+        goldWarnX + 220 + 20,
+        goldWarnY,
+        220,
+        220,
+        true
+    )
+    if appleMapBg then
+        GUI:Layout_setBackGroundColorType(appleMapBg, 1)
+        GUI:Layout_setBackGroundColor(appleMapBg, "#000000")
+        GUI:Layout_setBackGroundColorOpacity(appleMapBg, 200)
+
+        local appleMapTxt = GUI:Text_Create(
+            appleMapBg,
+            "appleMapTxt",
+            110,
+            110,
+            28,
+            "#00ff00",
+            "开苹果图中\\n开苹果图中\\n开苹果图中"
+        )
+        MainLeftBottom.a.appleMapTxt = appleMapTxt
+        GUI:setAnchorPoint(appleMapTxt, 0.5, 0.5)
+
+        local cruiseTxt = GUI:Text_Create(
+            appleMapBg,
+            "cruiseTxt",
+            110,
+            60,
+            28,
+            "#ffff00",
+            "开见人跑中\\n开见人跑中\\n开见人跑中"
+        )
+        MainLeftBottom.a.cruiseTxt = cruiseTxt
+        GUI:setAnchorPoint(cruiseTxt, 0.5, 0.5)
+        GUI:setVisible(cruiseTxt, false)
+
+        MainLeftBottom.a.appleMapBg = appleMapBg
+        GUI:setVisible(appleMapBg, false)
     end
 
     -- 11.16 root/52槽364–455：按加密原型指令恢复金币、元宝、战力信息区。
