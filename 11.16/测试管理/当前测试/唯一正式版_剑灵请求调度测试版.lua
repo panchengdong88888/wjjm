@@ -6969,7 +6969,7 @@ local function doInit_PlainButtons()
             110,
             28,
             "#00ff00",
-            "开苹果图中\\n开苹果图中\\n开苹果图中"
+            "开苹果图中\n开苹果图中\n开苹果图中"
         )
         MainLeftBottom.a.appleMapTxt = appleMapTxt
         GUI:setAnchorPoint(appleMapTxt, 0.5, 0.5)
@@ -6981,7 +6981,7 @@ local function doInit_PlainButtons()
             60,
             28,
             "#ffff00",
-            "开见人跑中\\n开见人跑中\\n开见人跑中"
+            "开见人跑中\n开见人跑中\n开见人跑中"
         )
         MainLeftBottom.a.cruiseTxt = cruiseTxt
         GUI:setAnchorPoint(cruiseTxt, 0.5, 0.5)
