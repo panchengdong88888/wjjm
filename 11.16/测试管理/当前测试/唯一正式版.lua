@@ -92,6 +92,48 @@ function GetMainPlayerID()
     return global.gamePlayerController:GetMainPlayerID()
 end
 
+-- 依据3.40.x元变量文档判断主玩家是否为离线状态玩家。
+-- MAIN_ACTOR_ID提供主玩家actorID；ACTOR_IS_OFFLINE的文档返回类型为string。
+-- 文档未列出字符串枚举：空/0/false/online/在线/no表示在线，其余非空文本按离线处理。
+local function IsMainPlayerOffline_11_16()
+    local actorIDOK, actorID = pcall(function()
+        return SL:GetMetaValue("MAIN_ACTOR_ID")
+    end)
+    if not actorIDOK or actorID == nil or actorID == "" then
+        return true
+    end
+
+    local offlineOK, offlineValue = pcall(function()
+        return SL:GetMetaValue("ACTOR_IS_OFFLINE", actorID)
+    end)
+    if not offlineOK then
+        return true
+    end
+
+    if offlineValue == nil or offlineValue == false or offlineValue == 0 then
+        return false
+    end
+
+    if type(offlineValue) == "string" then
+        local stateText = string.lower(
+            string.gsub(offlineValue, "^%s*(.-)%s*$", "%1")
+        )
+        if stateText == ""
+            or stateText == "0"
+            or stateText == "false"
+            or stateText == "online"
+            or stateText == "在线"
+            or stateText == "no"
+            or stateText == "正常"
+        then
+            return false
+        end
+        return true
+    end
+
+    return offlineValue == true or offlineValue == 1
+end
+
 -- 11.16 root/39：1个常量，7条指令。该函数名为IsDie，
 -- 但实际返回actor存在且actor:IsDie()为false的判断结果（即存活判断）。
 function IsDie(actor)
@@ -7219,9 +7261,10 @@ local function doInit_PlainButtons()
     end
 
     -- 11.16 root/52槽364–455：按加密原型指令恢复金币、元宝、战力信息区。
-    -- Layout_Create参数及三个Text_Create的名称、坐标、字号、颜色、锚点均来自原始物理指令。
+    -- 原有三个文本控件的坐标/字号/颜色保持原样；额外在顶部增加在线状态行。
+    -- 为新增一行将面板高度由150扩展到196，面板底边和原有三行位置不变。
     local infoBg = GUI:Layout_Create(
-        uiParent, "infoBg", 100, 30, 250, 150, true
+        uiParent, "infoBg", 100, 30, 250, 196, true
     )
     if infoBg then
         GUI:Layout_setBackGroundColorType(infoBg, 1)
@@ -7237,20 +7280,26 @@ local function doInit_PlainButtons()
         local infoPowerTxt = GUI:Text_Create(
             infoBg, "infoPowerTxt", 10, 26, 40, "#00ff00", ""
         )
+        local infoStatusTxt = GUI:Text_Create(
+            infoBg, "infoStatusTxt", 10, 164, 40, "#00ff00", "状态:在线"
+        )
 
         GUI:setAnchorPoint(infoGoldTxt, 0, 0.5)
         GUI:setAnchorPoint(infoYuanbaoTxt, 0, 0.5)
         GUI:setAnchorPoint(infoPowerTxt, 0, 0.5)
+        GUI:setAnchorPoint(infoStatusTxt, 0, 0.5)
 
         -- 保存到原版隐藏回调使用的主面板状态表，同时保留模块状态引用。
         MainLeftBottom.a.infoBg = infoBg
         MainLeftBottom.a.infoGoldTxt = infoGoldTxt
         MainLeftBottom.a.infoYuanbaoTxt = infoYuanbaoTxt
         MainLeftBottom.a.infoPowerTxt = infoPowerTxt
+        MainLeftBottom.a.infoStatusTxt = infoStatusTxt
         MainLeftBottom.infoBg = infoBg
         MainLeftBottom.infoGoldTxt = infoGoldTxt
         MainLeftBottom.infoYuanbaoTxt = infoYuanbaoTxt
         MainLeftBottom.infoPowerTxt = infoPowerTxt
+        MainLeftBottom.infoStatusTxt = infoStatusTxt
 
         -- 使用11.16已恢复的MoneyProxy读取方式，填入首次显示值。
         local gold, yuanbao = 0, 0
@@ -7275,6 +7324,16 @@ local function doInit_PlainButtons()
             combatPower = "--"
         end
         GUI:Text_setString(infoPowerTxt, "战力:" .. tostring(combatPower))
+
+        local isOffline = IsMainPlayerOffline_11_16()
+        GUI:Text_setString(
+            infoStatusTxt,
+            isOffline and "状态:离线" or "状态:在线"
+        )
+        GUI:Text_setTextColor(
+            infoStatusTxt,
+            isOffline and "#ff0000" or "#00ff00"
+        )
     end
 
     local mainProperty = MainProperty
@@ -7654,7 +7713,9 @@ end
 
 -- root/52/23槽647–747：金币、元宝和战力文本刷新子流程。
 -- 三个文本控件由主界面构建段创建；控件未就绪时只返回读取结果。
-local function UpdateMainInfoTexts_11_16(moduleState, moneyProxy, infoGoldTxt, infoYuanbaoTxt, infoPowerTxt)
+local function UpdateMainInfoTexts_11_16(
+    moduleState, moneyProxy, infoGoldTxt, infoYuanbaoTxt, infoPowerTxt, infoStatusTxt
+)
     if not moneyProxy then
         moneyProxy = global.Facade:retrieveProxy(global.ProxyTable.MoneyProxy)
     end
@@ -7685,6 +7746,17 @@ local function UpdateMainInfoTexts_11_16(moduleState, moneyProxy, infoGoldTxt, i
     end
     if infoPowerTxt then
         GUI:Text_setString(infoPowerTxt, "战力:" .. combatPower)
+    end
+    if infoStatusTxt then
+        local isOffline = IsMainPlayerOffline_11_16()
+        GUI:Text_setString(
+            infoStatusTxt,
+            isOffline and "状态:离线" or "状态:在线"
+        )
+        GUI:Text_setTextColor(
+            infoStatusTxt,
+            isOffline and "#ff0000" or "#00ff00"
+        )
     end
 
     return gold, yuanbao, combatPower
@@ -7989,7 +8061,8 @@ local function RefreshMainLeftBottomDisplay_11_16(moduleState, panelState, money
         moneyProxy,
         controls.infoGoldTxt,
         controls.infoYuanbaoTxt,
-        controls.infoPowerTxt
+        controls.infoPowerTxt,
+        controls.infoStatusTxt
     )
 
     UpdateAppleCruiseStatusUI_11_16(
@@ -8073,6 +8146,7 @@ MainLeftBottom.a.root52_23Callback = function()
             infoGoldTxt = MainLeftBottom.a.infoGoldTxt,
             infoYuanbaoTxt = MainLeftBottom.a.infoYuanbaoTxt,
             infoPowerTxt = MainLeftBottom.a.infoPowerTxt,
+            infoStatusTxt = MainLeftBottom.a.infoStatusTxt,
             appleMapBg = MainLeftBottom.a.appleMapBg,
             appleMapTxt = MainLeftBottom.a.appleMapTxt,
             cruiseTxt = MainLeftBottom.a.cruiseTxt,
@@ -8086,6 +8160,7 @@ MainLeftBottom.startInfoRefresh_11_16 = function()
     local panelState = MainLeftBottom.a
     if not panelState or not panelState.infoGoldTxt
         or not panelState.infoYuanbaoTxt or not panelState.infoPowerTxt
+        or not panelState.infoStatusTxt
     then
         return false
     end
@@ -8110,7 +8185,8 @@ MainLeftBottom.startInfoRefresh_11_16 = function()
                 nil,
                 state.infoGoldTxt,
                 state.infoYuanbaoTxt,
-                state.infoPowerTxt
+                state.infoPowerTxt,
+                state.infoStatusTxt
             )
         end
 
