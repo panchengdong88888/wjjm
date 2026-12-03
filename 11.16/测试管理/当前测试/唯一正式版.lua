@@ -3553,7 +3553,8 @@ end
 -- ============================================================================
 -- 11.16 root/59：苹果下图停止/按钮复位回调（44条物理指令，1个显式参数，4项捕获）。
 -- 父级root槽337 Opcode387创建本闭包；捕获顺序：
--- H[0]=父root N[3]=MainLeftBottom.z状态表；
+-- 原始H[0]=父root N[3]，即root slot42重置后的独立root52ModuleState；
+-- 当前苹果下图适配器以MainLeftBottom.z作为appleMapState，原始捕获与适配表差异登记为OBS-011。
 -- H[1]=父root N[1]（本体未读取）；
 -- H[2]=父root N[0]=MainLeftBottom按钮配置所属表；
 -- H[3]=父root N[5]=ShowLocalNoticeByType。
