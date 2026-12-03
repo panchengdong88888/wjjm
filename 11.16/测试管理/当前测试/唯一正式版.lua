@@ -1895,8 +1895,12 @@ function ResetGatherMonsterData()
     PrintLog("数据已重置")
 end
 
--- 11.16 root/17：GetAvailableStoragePage（51条指令；跨版本业务复用）。
--- 本版常量包含仓库代理、分页数据、开放格数及每页容量配置，与11.2同名实现吻合。
+-- 11.16 root/17：GetAvailableStoragePage（原始51/51槽逐槽静态核验完成）。
+-- H[0]来自父级root N[4]日志函数；原始流程先检查NPCStorageProxy，
+-- 再遍历1..GetMaxPage()，读取每页数据/开放格数，按容量上限与已用数量
+-- 返回第一个仍有空位的页号；遍历结束返回nil。
+-- 本版在doInit中通过Facade.retrieveProxy适配器写入MainLeftBottom.NPCStorageProxy。
+-- 当前已上传的3.40.x公开文档未列出此代理类的方法签名；receiver/实参形态以原始VM槽位为证。
 function GetAvailableStoragePage()
     local storageProxy = MainLeftBottom.NPCStorageProxy
     if not storageProxy then
