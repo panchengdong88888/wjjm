@@ -695,9 +695,13 @@ end
 
 
 -- 11.16 root/52/20：5条物理指令，0个显式参数，1个upvalue。
--- 已由11.16原始载荷定点重解析闭合：读取H[0]并无参调用；随后返回true；尾部Opcode339结束。
--- 父级root/52中H[0]的创建来源/业务变量名尚未映射，因此用capturedCallback显式承载捕获值，不伪造原始名称。
--- make_helper_root_52_20为原型路径合成定位名；闭包体已恢复，但捕获来源未确认，不计入完整函数数。
+-- 闭包体此前已由11.16原始载荷定点重解析确认：读取H[0]并无参调用；随后返回true；尾部Opcode339结束。
+-- 本轮补齐捕获链：root/52槽561 Opcode178创建childIndex=20，槽562 Opcode132将父H[10]绑定到本闭包H[0]。
+-- root槽633创建root/52时，槽644 Opcode243将root N[88]绑定为root/52 H[10]；
+-- root N[88]由root槽625 Opcode178创建childIndex=13的root/13闭包，即当前源码NewZoneFeature。
+-- 当前唯一正式版callbackMap.newzone = make_helper_root_52_20(NewZoneFeature)，与原始捕获对象及活动按钮键一致。
+-- 通用按钮点击闭包按buttonConfig.key分发该回调；仅当回调返回false才中止，因此此处return true会正常通过。
+-- make_helper_root_52_20为原型路径合成定位名；匿名闭包无原始符号名，业务捕获与活动调用链已闭合。
 local function make_helper_root_52_20(capturedCallback)
     return function()
         capturedCallback()
