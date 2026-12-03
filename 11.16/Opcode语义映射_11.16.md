@@ -746,7 +746,7 @@ root/2/1的H[0]由父级root/2槽位109的Opcode387闭包创建记录捕获；�
 | 5 | 123 | 无参调用ClearBlacklistItems |
 | 6 | 205 | 结束函数 |
 
-父级root/52槽位617以captureCount=1创建childIndex=10，捕获父级H[0]。该闭包体可由显式捕获工厂恢复，但H[0]在root/52更外层的真实业务身份尚未确认。不得将capturedNotice改写成ShowSystemTips或其他猜测名称。
+父级root/52槽617以captureCount=1创建childIndex=10，槽618以Opcode132捕获父H[0]到子H[0]。root槽633创建root/52时，槽634将root N[4]捕获为root/52 H[0]；root N[4]由root槽43创建的root/51闭包提供，并在root槽45写入_G.log。root/51的可读业务身份PrintLog已由root/74捕获链交叉确认。root/52/10槽3因此是H[0](“清空黑名单”)，不是ShowSystemTips或其他未证实接口。
 
 
 ## root/52/13：cruiseRunTimer分支（2026-11-19）
@@ -2085,3 +2085,12 @@ Lua 5.1手册：`https://www.lua.org/manual/5.1/manual.html#pdf-string.find`。
 - **Opcode 123**：按A起始的函数寄存器调用，B给定参数区间终点；本闭包槽4 A=0、B=0，故以零参数调用N[0]，即全局`InitGatherMonsters()`。
 - **Opcode 292**：原版F()分派叶执行`return Y(N,K[2],K[3])`；本闭包槽6 A=0、B=0，故返回寄存器区间N[0..0]，即true。槽7 Opcode205位于无条件return之后，不可达。
 - root/52/28的融合边界只有槽2→槽3；7个物理槽均已归属。此前恢复注释“Opcode110写false临时值、Opcode292返回InitGatherMonsters函数值”撤销，正确语义为“写true并返回true”。
+
+
+## 2026-12-03增量：root/52/10捕获来源及ClearBlacklistItems导出闭合
+
+- root/52槽617 Opcode387创建childIndex=10、captureCount=1；槽618 Opcode132把父H[0]捕获为子H[0]；槽619将创建的闭包写入父N[25]的`clearblacklistbut`键。
+- root槽633创建root/52时，槽634 Opcode243把root N[4]绑定为root/52 H[0]。root槽43 Opcode121创建root/51并写入N[4]，root槽45将N[4]写入全局`_G.log`；root/51作为PrintLog的可读身份已由root/74的捕获链独立确认。
+- root槽573 Opcode387创建root/26到N[86]；root槽578 Opcode347的原版F()叶为`Z[K[3]]=N[K[2]]`，本槽将`N[86]`导出到全局`ClearBlacklistItems`。因此root/52/10中Opcode105读取的全局目标对应root/26闭包，而不是另一个仅同名的未知函数。
+- **Opcode347**：`Z[K[3]]=N[K[2]]`，把当前局部函数/值写入全局环境指定名称；本轮由root槽578确认具体映射`_G.ClearBlacklistItems=root/26`。
+- root/52/10的完整活动路径为：`clearblacklistbut按钮 → make_helper_root_52_10 → H[0](“清空黑名单”) → ClearBlacklistItems()`。PrintLog普通文本是否最终可见仍按API-005待确认；不影响本节对调用对象和参数的静态核验。
