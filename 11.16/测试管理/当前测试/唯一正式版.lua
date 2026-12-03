@@ -4629,10 +4629,10 @@ end
 -- ============================================================
 --  11.16 root/52/18/0：模式2丢弃周期回调（5条物理指令，0显式参数，1项捕获）
 -- ============================================================
--- 捕获root/52/18中的timerState；每次触发读取当前dropMode并调用DiuItems。
-local function MakeDropMode2TimerCallback_11_16(timerState)
+-- 捕获root/52/18的H[0]=root52ModuleState；每次触发读取dropMode并调用全局DiuItems。
+local function MakeDropMode2TimerCallback_11_16(moduleState)
     return function()
-        DiuItems(timerState.dropMode)
+        DiuItems(moduleState.dropMode)
     end
 end
 
@@ -4640,34 +4640,35 @@ end
 --  11.16 root/52/18：模式2自动丢弃按钮处理器（65条物理指令，0显式参数，5项捕获）
 -- ============================================================
 -- 父级root/52槽643创建闭包，捕获寄存器3、0、1、7、5：
--- H[0]=timerState；H[1]=PrintLog；H[2]=featureState；
--- H[3]=Schedule包装函数；H[4]=按钮映射表（含dropallbut）。
--- 子闭包root/52/18/0捕获timerState，用于周期执行DiuItems(timerState.dropMode)。
+-- H[0]=root52ModuleState（dropTimer/dropMode）；H[1]=PrintLog；
+-- H[2]=MainLeftBottom.z（isDiuing及关闭分支读取的dropTimer）；
+-- H[3]=Schedule包装函数；H[4]=MainLeftBottom.b按钮映射表（含dropallbut）。
+-- 子闭包root/52/18/0捕获H[0]，周期读取root52ModuleState.dropMode。
 local function MakeDropMode2ButtonHandler_11_16(
-    timerState,
+    moduleState,
     printLog,
     featureState,
     schedule,
     buttonItems
 )
     return function()
-        if timerState.dropTimer and timerState.dropMode == 2 then
+        if moduleState.dropTimer and moduleState.dropMode == 2 then
             printLog("关闭丢弃物品")
-            SL:UnSchedule(timerState.dropTimer)
-            timerState.dropTimer = nil
+            SL:UnSchedule(featureState.dropTimer)
+            moduleState.dropTimer = nil
             featureState.isDiuing = false
         else
-            if timerState.dropTimer then
-                SL:UnSchedule(timerState.dropTimer)
-                timerState.dropTimer = nil
+            if moduleState.dropTimer then
+                SL:UnSchedule(moduleState.dropTimer)
+                moduleState.dropTimer = nil
             end
 
-            timerState.dropMode = 2
+            moduleState.dropMode = 2
             printLog("开启丢弃物品(模式2)")
-            DiuItems(timerState.dropMode)
+            DiuItems(moduleState.dropMode)
 
-            local callback = MakeDropMode2TimerCallback_11_16(timerState)
-            timerState.dropTimer = schedule(callback, 1.0)
+            local callback = MakeDropMode2TimerCallback_11_16(moduleState)
+            moduleState.dropTimer = schedule(callback, 1.0)
         end
 
         local button = buttonItems.dropallbut
@@ -5236,12 +5237,12 @@ end
 -- 11.16 root/52/8/0：模式1丢弃循环回调（5条指令，0显式参数）
 -- ============================================================================
 -- root/52/8/0：5条指令、0参数、1项捕获；常量为DiuItems、dropMode。
--- 与已完整提取的同组root/52/18/0相同，按单一状态表捕获恢复：
--- 读取H[0].dropMode并调用全局DiuItems，不返回调用结果。
--- /8/0本身尚未取得独立物理槽提取，故保留该同组结构推定标记。
-local function MakeDropMode1TimerCallback_11_16(timerState)
+-- 按同父级root/52/18/0已完整提取的同形5槽结构适配：
+-- 唯一捕获H[0]为root52ModuleState，读取H[0].dropMode并调用全局DiuItems。
+-- /8/0尚无独立逐槽导出，保留这一证据边界。
+local function MakeDropMode1TimerCallback_11_16(moduleState)
     return function()
-        DiuItems(timerState.dropMode)
+        DiuItems(moduleState.dropMode)
     end
 end
 
@@ -5250,37 +5251,35 @@ end
 -- 11.16 root/52/8：模式1“丢全部物品”按钮处理器（49条指令，0显式参数）
 -- ============================================================================
 -- 父级root/52槽650–654创建本闭包，captureCount=4：
--- H[0]=root/52 H[3]独立状态表（当前计时器状态适配为timerState）；
--- H[1]=root/52 H[0]（PrintLog）；
--- H[2]=root/52 H[1]（MainLeftBottom.z，当前适配为featureState）；
--- H[3]=root/52 H[7]（Schedule包装函数）。
--- DiuItems为全局函数，不是原始upvalue；它作为注入参数仅用于适配调用。
--- 子闭包root/52/8/0只有1项捕获（状态表）；当前函数体仍依据49条原型的
--- 常量/分支信息恢复，尚未取得该49槽完整物理流。按钮视觉及diuqibut复位
--- 由独立root/52/15执行，故不在本处理器重复调用syncButtonToggle。
+-- H[0]=root/52 H[3]=root42重置后创建的独立root52ModuleState（dropTimer/dropMode）；
+-- H[1]=root/52 H[0]=PrintLog；
+-- H[2]=root/52 H[1]=MainLeftBottom.z（关闭分支的dropTimer及isDiuing）；
+-- H[3]=root/52 H[7]=Schedule包装函数。
+-- DiuItems是全局函数，不是原始upvalue。按钮视觉和diuqibut复位由root/52/15负责。
+-- 检查点428已更正并提供49条A/B/C/D原始字段；本函数按原版F()分派器恢复完整分支。
 local function MakeDropMode1ButtonHandler_11_16(
-    timerState, featureState, printLog, diuItems, schedule
+    moduleState, printLog, featureState, schedule
 )
     return function()
-        if timerState.dropTimer and timerState.dropMode == 1 then
+        if moduleState.dropTimer and moduleState.dropMode == 1 then
             printLog("关闭丢全部物品")
-            SL:UnSchedule(timerState.dropTimer)
-            timerState.dropTimer = nil
+            SL:UnSchedule(featureState.dropTimer)
+            moduleState.dropTimer = nil
             featureState.isDiuing = false
             return
         end
 
-        if timerState.dropTimer then
-            SL:UnSchedule(timerState.dropTimer)
-            timerState.dropTimer = nil
+        if moduleState.dropTimer then
+            SL:UnSchedule(moduleState.dropTimer)
+            moduleState.dropTimer = nil
         end
 
-        timerState.dropMode = 1
+        moduleState.dropMode = 1
         printLog("开启丢全部物品(模式1)")
-        diuItems(timerState.dropMode)
+        DiuItems(moduleState.dropMode)
 
-        local callback = MakeDropMode1TimerCallback_11_16(timerState)
-        timerState.dropTimer = schedule(callback, 1.0)
+        local callback = MakeDropMode1TimerCallback_11_16(moduleState)
+        moduleState.dropTimer = schedule(callback, 1.0)
     end
 end
 
@@ -6672,6 +6671,7 @@ end
 local function BuildMainLeftBottomCallbackMap_11_16(context)
     context = context or {}
     local timerState = context.timerState or MainLeftBottom.z
+    local dropState = context.dropState or root52ModuleState
     local moduleState = context.moduleState or MainLeftBottom
     local visibleItems = context.visibleItems or moduleState.b or {}
     local schedule = context.schedule or function(callback, interval)
@@ -6775,11 +6775,13 @@ local function BuildMainLeftBottomCallbackMap_11_16(context)
     callbackMap.shiqubut = helper_root_52_17(
         timerState, PrintLog, schedule
     )
+    -- 原始root/52/18与root/52/8均将dropTimer/dropMode保存在独立root52ModuleState；
+    -- 两者H[2]才是MainLeftBottom.z，专门承载isDiuing。
     callbackMap.diuqibut = MakeDropMode2ButtonHandler_11_16(
-        timerState, PrintLog, timerState, schedule, visibleItems
+        dropState, PrintLog, timerState, schedule, visibleItems
     )
     callbackMap.dropallbut = MakeDropMode1ButtonHandler_11_16(
-        timerState, timerState, PrintLog, DiuItems, schedule
+        dropState, PrintLog, timerState, schedule
     )
     callbackMap.moneybut = context.resourceWindowHandler
     callbackMap.xiaotuibut = closure_root_52_12
@@ -7255,7 +7257,7 @@ local function doInit_PlainButtons()
     end
 
     -- root/52/15：独立“丢全部”按钮专用点击闭包。
-    -- 捕获顺序对应H[0]=callbackMap、H[1]=当前timerState适配表、
+    -- 捕获顺序对应H[0]=callbackMap、H[1]=root52ModuleState、
     -- H[2]=MainLeftBottom按钮对象表、H[3]=root/52/5同一syncButtonToggle闭包。
     -- 此回调先执行callbackMap.dropallbut（即root/52/8），再按真实dropTimer
     -- 更新标题/颜色，并将diuqibut同步为false；不能替换为通用config翻转器。
@@ -7272,7 +7274,7 @@ local function doInit_PlainButtons()
     if dropAllButton then
         local dropAllClickUpvalues = {
             callbackMap,
-            MainLeftBottom.z,
+            root52ModuleState,
             MainLeftBottom,
             syncButtonToggle,
         }
