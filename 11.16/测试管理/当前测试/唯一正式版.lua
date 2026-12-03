@@ -3643,8 +3643,9 @@ local function make_helper_root_59(capturedUpvalues)
                 buttonConfig.toggled = false
             end
 
-            GUI.Button_setTitleText(button, "开苹果图")
-            GUI.Button_setTitleColor(button, "#ffffff")
+            -- 3.40.x GUI按钮方法保留GUI作为self，必须使用冒号调用。
+            GUI:Button_setTitleText(button, "开苹果图")
+            GUI:Button_setTitleColor(button, "#ffffff")
         end
 
         showLocalNoticeByType(message)
