@@ -540,7 +540,7 @@ end
 -- 11.16 root/52/21：16条物理指令、无参数、无upvalue捕获。
 -- 父级root/52在槽位603通过Opcode121创建childIndex=21闭包，captureCount=0。
 -- Opcode95加载全局LuaSendMsg并融合设置第1个参数；
--- Opcode235融合装载后续6个参数；Opcode123发送消息。
+-- Opcode235装入第2个参数，并融合消费后续5槽装入第3至第7个参数；Opcode123发送消息。
 -- Opcode361融合准备SL.ShowSystemTips方法及字符串参数；Opcode128调用。
 -- Opcode110设置true，Opcode292返回该值；尾部Opcode339不可达。
 -- SL:ShowSystemTips(str)已在3.40.x的SL.md“文本提示”条目确认；LuaSendMsg未在开发文档收录，仅按原始调用点恢复。
