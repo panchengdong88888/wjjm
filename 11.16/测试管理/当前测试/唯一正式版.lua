@@ -983,12 +983,15 @@ end
 
 
 -- 11.16 root/50/3：5条物理指令，0个显式参数，1个upvalue。
--- 父级root/50槽位441以Opcode387创建childIndex=3闭包，槽位442 Opcode243
--- 将父级N[7]捕获到本闭包H[0]。Opcode253/138准备GUI.Win_Close方法调用：
--- N[1]保存GUI receiver，N[0]保存GUI.Win_Close；Opcode324将H[0]放入N[2]；
--- Opcode123按N[1]..N[2]作为参数区间调用，因此等价于GUI:Win_Close(H[0])。
--- 先前“调用参数区间1..0、H[0]未使用”的判断已纠正；实际B=2，捕获值是调用参数。
--- 父级N[7]的真实词法变量名/业务身份尚未确认，以下保留显式占位，不计入完整函数数。
+-- 父级root/50槽441 Opcode387创建childIndex=3闭包，槽442 Opcode243捕获父N[7]到本闭包H[0]；
+-- 父级槽443随后调用GUI:addOnClickEvent，将此闭包注册为数字输入窗口的取消按钮回调。
+-- 父函数槽13–29创建GUI窗口：槽13/14准备GUI:Win_Create，槽29调用并把返回的窗口对象保存到N[7]；
+-- 当前唯一正式版对应局部变量为inputNumber中的window（由GUI:Win_Create返回）。
+-- 子体Opcode253/138准备GUI.Win_Close方法调用：N[1]保存GUI receiver，N[0]保存GUI.Win_Close；
+-- Opcode324将H[0]（window对象）放入N[2]；Opcode123按N[1]..N[2]作为参数区间调用，
+-- 因此闭包等价于GUI:Win_Close(window)，正是取消按钮关闭当前数字输入窗口的动作。
+-- 当前正式版接线：GUI:addOnClickEvent(cancelButton, make_helper_root_50_3(window))，与父级捕获和事件注册一致。
+-- 原始匿名闭包符号名未知；make_helper_root_50_3仍为合成定位名。
 local function make_helper_root_50_3(capturedWindow)
     return function()
         GUI:Win_Close(capturedWindow)
