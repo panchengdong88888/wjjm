@@ -639,7 +639,6 @@ local function make_helper_root_2_0(capturedList)
     end
 end
 
--- 11.16 root/2/2：13条物理指令；参数1；upvalue H[0]。
 -- 11.16 root/2/2：13条物理指令；1个显式参数、1项upvalue H[0]。
 -- root/2槽位113的Opcode387创建childIndex=2闭包；槽位114的Opcode243将父级N[8]捕获为H[0]。
 -- N[8]由root/2槽位104–108构造，内容为“时装羽毛”“称号证明”“生肖魔石”三项精确名称。
