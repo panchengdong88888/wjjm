@@ -3555,7 +3555,7 @@ end
 -- H[2]=ShowLocalNoticeByType；H[3]=PrintLog；H[4]=Schedule。
 -- 当前适配器保持上述5个捕获位置，并将结束提示回调附加为capturedUpvalues[6]。
 -- 参数按本版寄存器用途命名：unitPrice=N[0]、currencyName=N[1]、
--- useStackQuantity=N[2]。回调由H[0]装入N[3]并传给root/15/1。
+-- useStackQuantity=N[2]。货币ID由H[0]调用获取；结束回调由适配器第6项捕获值传给root/15/1。
 -- root/15/1和root/15/0均已独立恢复，以下只负责初始化、旧定时器清理和启动上架轮询。
 
 local function startPutinGold(capturedUpvalues, unitPrice, currencyName, useStackQuantity)
