@@ -1929,13 +1929,16 @@ function GetAvailableStoragePage()
     return
 end
 
--- 11.16 root/36：GetStorageItemData（77条指令；跨版本业务复用）。
--- 本版常量包含分页仓库代理、容量配置、可用格数提示，与11.2同名实现吻合。
+-- 11.16 root/36：GetStorageItemData（原始77/77槽逐槽静态核验完成）。
+-- H[0]来自父级root N[4]=PrintLog。读取分页仓库代理，逐页收集table页数据，
+-- 按开放格数与每页容量计算剩余格数；仅当总可用格数大于0时输出提示。
+-- 原始首次代理缺失分支返回nil；当前TakeItems调用方已对nil和空表统一判空。
+-- 当前模块通过Facade.retrieveProxy适配器缓存NPCStorageProxy；官方公开文档未列出该代理方法签名。
 function GetStorageItemData()
     local storageItems = {}
     local storageProxy = MainLeftBottom.NPCStorageProxy
     if not storageProxy then
-        return storageItems
+        return nil
     end
 
     local maxPage = storageProxy:GetMaxPage()
@@ -1963,7 +1966,9 @@ function GetStorageItemData()
         end
     end
 
-    PrintLog("仓库总可用格子: " .. tostring(availableSlots))
+    if availableSlots > 0 then
+        PrintLog("仓库总可用格子: " .. tostring(availableSlots))
+    end
     return storageItems
 end
 
