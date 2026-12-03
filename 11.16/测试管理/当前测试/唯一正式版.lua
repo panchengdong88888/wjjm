@@ -103,9 +103,11 @@ function PlayerPos()
     return SL:GetMetaValue("X"), SL:GetMetaValue("Y")
 end
 
--- 11.16 root/4：7个常量，31条指令，两个参数。
--- 先排除无效归属ID；字符串归属ID与预期ID统一转字符串比较，
--- 数值归属ID直接比较。返回值表示归属者是否不是预期对象。
+-- 11.16 root/64：7个常量，31条物理指令，两个参数、无upvalue、无子原型。
+-- 原始Opcode294比较标志A=0：有效归属ID等于预期ID时返回false，不相等时返回true；
+-- 字符串分支先执行tostring(expectedOwnerID)，数值分支直接比较。
+-- root父级654槽中未找到childIndex=64的Opcode121/387闭包创建记录；
+-- 本函数名GetOwnerID按当前恢复调用用途保留，不能据此宣称root/64已由父级注册。
 function GetOwnerID(actor, expectedOwnerID)
     local ownerID = actor:GetOwnerID()
 
@@ -590,9 +592,11 @@ local function GetOwnerDescription(arg1, arg2)
     return ownerId, ownerLabel
 end
 
--- 11.16 root/64：2参数、7常量、31条指令；GetOwnerID、type、tostring、空值及-1常量
--- 原版字节码确认：字符串分支将ownerID与tostring(expectedOwnerID)比较。
--- 此处修正此前跨版本复用造成的字符串归属ID比较错误。
+-- 11.16 root/4：2个参数、7项常量、31条物理指令、无upvalue、无子原型。
+-- 原始Opcode294比较标志A=1：有效归属ID等于预期ID时返回true，不相等时返回false；
+-- 字符串分支先执行tostring(expectedOwnerID)，数值分支直接比较。
+-- root父级槽193创建childIndex=4闭包并写入N[31]，captureCount=0。
+-- 本函数名GetOwnerIDText按当前恢复调用用途保留；原始父级未直接给出该词法符号名。
 local function GetOwnerIDText(actor, expectedOwnerID)
     local ownerID = actor:GetOwnerID()
 
