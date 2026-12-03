@@ -1714,7 +1714,7 @@
           "source_evidence": "root N[7]由root槽55创建root/78闭包；root/78的7槽包装原型身份为Schedule"
         }
       ],
-      "evidence": " 四项父级捕获身份现已分别闭合：H[0]=MainLeftBottom.z、H[1]=ShowLocalNoticeByType、H[2]=PrintLog、H[3]=Schedule。",
+      "evidence": " 四项父级捕获身份现已分别闭合：H[0]=root slot42重置后的独立root52ModuleState、H[1]=ShowLocalNoticeByType、H[2]=PrintLog、H[3]=Schedule。",
       "parentPath": "root"
     },
     {
@@ -1847,7 +1847,7 @@
           "sourceRegister": 3,
           "sourceKind": "parent-local-register",
           "childUpvalueIndex": 0,
-          "sourceSymbol": "MainLeftBottom.z状态表",
+          "sourceSymbol": "root slot42 Opcode199重置后的独立root52ModuleState",
           "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
           "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
@@ -1936,7 +1936,7 @@
           "sourceRegister": 3,
           "sourceKind": "parent-local-register",
           "childUpvalueIndex": 0,
-          "sourceSymbol": "MainLeftBottom.z",
+          "sourceSymbol": "root slot42 Opcode199重置后的独立root52ModuleState",
           "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
           "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
