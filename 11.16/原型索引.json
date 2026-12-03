@@ -1459,8 +1459,8 @@
       "child_count": 0,
       "parameter_count": 0,
       "instruction_count": 34,
-      "candidate_name": null,
-      "identity_status": "配置文件解析函数体已完整恢复；使用合成定位名helper_root_18，真实导出名待确认",
+      "candidate_name": "helper_root_18（合成定位名；原始局部符号名未知）",
+      "identity_status": "匿名配置文件读取闭包；业务职责、父级创建点及捕获链已确认，原始局部符号名未知",
       "constants": [
         "FileUtilCtl",
         "([%w_]+)=([^\r\n]*)",
@@ -1471,8 +1471,8 @@
         "isFileExist",
         "getDataFromFileEx"
       ],
-      "business_summary": "读取可写目录中的配置文件，并按key=value格式解析文本；常量FileUtilCtl、getWritablePath、isFileExist、getDataFromFileEx、gmatch及匹配式([%w_]+)=([^\r\n]*)共同支持该职责。",
-      "recovery_status": "已写入唯一明文；34条物理指令逐槽闭合，捕获H[0]为字符串dpp；文件不存在/读取为空返回空表，存在时按key=value解析并返回结果表。"
+      "business_summary": "读取可写目录中的dpp配置文件：先用FileUtilCtl取得可写路径并检查文件存在，再读取文本；按([%w_]+)=([^\\r\\n]*)逐行提取键和值，写入结果表后返回。原始H[0]捕获值为字符串dpp。",
+      "recovery_status": "已写入唯一正式版并完成34/34槽独立静态核验；父级root槽278–280确认H[0]=dpp；root/52槽645确认本闭包由N[38]捕获进root/52 H[11]；缺文件/假值内容返回空表，迭代结束返回结果表。FileUtilCtl方法签名不在当前官方3.40.x文档中，按VM调用形状确认。"
     },
     {
       "preorder_id": 26,

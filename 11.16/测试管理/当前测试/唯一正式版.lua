@@ -2415,27 +2415,32 @@ end
 
 -- 11.16 root/18：配置文件读取与key=value解析（34条物理指令、0参数、1个upvalue）。
 -- root槽278装载字符串"dpp"，槽279创建闭包，槽280将该字符串捕获为H[0]。
--- 34槽控制流闭合：创建结果表；拼接可写目录与"dpp"作为文件路径；
--- 文件不存在或读取结果为空时返回空表；存在内容时按key=value逐行解析并返回表。
--- 原始导出名称尚未确认，因此使用helper_root_18作为合成定位名。
-local function helper_root_18()
-    local result = {}
-    local filePath = global.FileUtilCtl:getWritablePath() .. "dpp"
+-- root/52槽645又将父级N[38]（本闭包）捕获为root/52 H[11]，供putinbut配置读取入口使用。
+-- 34槽控制流闭合：创建结果表；拼接可写目录与捕获文件名；文件不存在或读取值为假时返回空表；
+-- 存在内容时按key=value逐行解析并返回表。原始局部符号名未知，helper_root_18为合成定位名。
+local helper_root_18
+do
+    -- 对应原始闭包H[0]；当前原型创建点装入的固定值为"dpp"。
+    local capturedFileName = "dpp"
+    helper_root_18 = function()
+        local result = {}
+        local filePath = global.FileUtilCtl:getWritablePath() .. capturedFileName
 
-    if not global.FileUtilCtl:isFileExist(filePath) then
+        if not global.FileUtilCtl:isFileExist(filePath) then
+            return result
+        end
+
+        local data = global.FileUtilCtl:getDataFromFileEx(filePath)
+        if not data then
+            return result
+        end
+
+        for key, value in string.gmatch(data, "([%w_]+)=([^\r\n]*)") do
+            result[key] = value
+        end
+
         return result
     end
-
-    local data = global.FileUtilCtl:getDataFromFileEx(filePath)
-    if not data then
-        return result
-    end
-
-    for key, value in string.gmatch(data, "([%w_]+)=([^\r\n]*)") do
-        result[key] = value
-    end
-
-    return result
 end
 
 
