@@ -1209,9 +1209,20 @@ end
 -- slot21 Opcode123按寄存器区间N[2]..N[4]调用方法，即receiver、0、目标类型；
 -- 等价于playerInputProxy:SetTargetID(0, global.MMO.SELETE_TARGET_TYPE_FIND)。
 -- slot22 Opcode205结束。函数体无未知捕获，调用关系与两处提前结束分支均已闭合。
--- 11.16 root/66：1参数、26条指令；常量集合与11.2同名SetTargetID完全对应。
--- 按旧版同名业务函数恢复：检查Facade/代理对象，设置目标类型为SELETE_TARGET_TYPE_FIND；
--- 本版未逐槽模拟26条指令，归类为跨版本业务复用，保留旧版false/true返回约定。
+-- 11.16 root/66：26/26物理槽逐槽静态核验；1个显式参数、8项常量、0个子原型、0个upvalue。
+-- root父级槽186以Opcode121创建childIndex=66，captureCount=0；本原型没有捕获依赖。
+-- 槽1–6：Opcode146/274读取global.Facade；Opcode366以true为期望值检查。
+-- Facade缺失时执行槽5写false、槽6 Opcode292返回false；存在时槽4跳至槽7继续。
+-- 槽7 Opcode360融合消费槽8–12：读取global.Facade，准备retrieveProxy方法/self，
+-- 并装载global.ProxyTable.PlayerInputProxy；槽13 Opcode209调用retrieveProxy并取得代理。
+-- 槽14 Opcode325检查代理真值；代理缺失时槽16写false、槽17 Opcode11返回false；
+-- 代理存在时槽15跳入槽18。
+-- 槽18 Opcode370融合消费槽19–21：准备代理:SetTargetID方法/self、复制显式参数targetID，
+-- 并读取global.MMO；槽22 Opcode96读取SELETE_TARGET_TYPE_FIND；
+-- 槽23 Opcode128调用方法且不接收方法返回值；槽24写true，槽25 Opcode293返回true；
+-- 槽26 Opcode205结束。可读逻辑为：Facade或代理缺失返回false，否则调用
+-- playerInputProxy:SetTargetID(targetID, global.MMO.SELETE_TARGET_TYPE_FIND)后返回true。
+-- SetTargetID作为恢复名由本版行为及既有候选身份支持；原始局部符号名未单独存储。
 local function SetTargetID(targetID)
     if not global.Facade then
         return false
