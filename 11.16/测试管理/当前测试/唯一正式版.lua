@@ -6557,6 +6557,13 @@ local function inputNumber(title, initialPrice, onConfirm, itemName, useStackQua
     GUI:Button_setTitleFontName(singleButton, "res/public/kaiti2.ttf")
     GUI:Button_setTitleFontName(stackButton, "res/public/kaiti2.ttf")
 
+    -- 11.16 root/50/4：数字输入窗口模式按钮颜色同步（23条物理指令，0显式参数，3项捕获）。
+    -- 父级root/50槽206创建该闭包，槽207–209依次捕获N[22]、N[20]、N[23]：
+    -- H[0]=stackButton（父级后续槽218接入numInputModeStack按钮），
+    -- H[1]=共享模式布尔状态N[20]，H[2]=singleButton（父级后续槽255接入numInputModeSingle按钮）。
+    -- 原始23槽逻辑：stackMode为true时stackButton绿、singleButton白；为false时相反。
+    -- 当前明文先设置singleButton再设置stackButton，虽调用顺序与原始槽序相反，但控件/颜色对应关系一致。
+    -- 官方API依据：3.40.x GUI/按钮(Button).md，Button_setTitleColor(widget, value)，widget为obj、value为string；文档未声明返回值。
     local function refreshModeColor()
         local stackMode = capturedUpvalues[5]
         GUI:Button_setTitleColor(
