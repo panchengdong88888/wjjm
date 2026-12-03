@@ -189,11 +189,13 @@ local function closure_root_52_30()
 end
 
 
--- 11.16 root/52/35/0：3条物理指令。
--- Opcode 88读取H[0]环境表，融合Opcode 114将powerRefreshing字段写为false。
--- 该闭包的作用是关闭/清除powerRefreshing全局状态；定位名为合成名。
-local function closure_root_52_35_0()
-    powerRefreshing = false
+-- 11.16 root/52/35/0：3条物理指令，0个参数、1项upvalue。
+-- Opcode 88读取H[0]环境表，融合Opcode 114将H[0].powerRefreshing写为false。
+-- 工厂参数承接H[0]捕获对象，返回供SL:ScheduleOnce调用的无参复位闭包。
+local function closure_root_52_35_0(capturedPowerState)
+    return function()
+        capturedPowerState.powerRefreshing = false
+    end
 end
 
 
@@ -4026,15 +4028,6 @@ local function make_helper_root_52_32(capturedUpvalues)
     end
 end
 
--- 11.16 root/52/35/0：3条物理指令，0个显式参数、1项upvalue。
--- Opcode 88读取H[0]，融合Opcode 114写入H[0].powerRefreshing=false。
--- 用工厂参数显式承接该捕获对象；定时回调只写回创建时捕获的同一张状态表。
-local function make_helper_root_52_35_0(capturedPowerState)
-    return function()
-        capturedPowerState.powerRefreshing = false
-    end
-end
-
 -- 11.16 root/52/35：NPC点击消息/战力刷新请求（37条物理指令，0参数，1项upvalue）。
 -- root/52槽151创建本闭包，槽152以Opcode 132将父H[3]捕获为本函数H[0]；
 -- 父root/52 H[3]来自root slot42重置后的独立root52ModuleState表。
@@ -4061,16 +4054,17 @@ local function make_helper_root_52_35(capturedPowerState)
     end
     powerState.powerRefreshing = true
 
-    -- 原始槽17的Opcode 49融合消费槽18/19（及槽20字段载荷）准备global.LuaSendMsg
-    -- 与global.MsgType.MSG_CS_NPC_CLICK；其余物理槽闭合出4个零值、请求文本及文本长度。
-    -- LuaSendMsg/MsgType枚举没有在当前3.40.x公开文档中找到签名，故参数顺序按VM寄存器流记录。
+    -- 原始槽15 Opcode 49融合消费槽16/17：读取H[0]并写H[0].powerRefreshing=true，
+    -- 随后装入全局LuaSendMsg；槽18–20再读取global.MsgType.MSG_CS_NPC_CLICK。
+    -- 后续寄存器流明确组成4个零值、请求文本及其长度。
+    -- LuaSendMsg/MsgType枚举没有在当前3.40.x公开文档中找到签名，参数顺序按VM寄存器流记录。
     local messageType = global.MsgType.MSG_CS_NPC_CLICK
     local requestLength = string.len(requestText)
     LuaSendMsg(messageType, 0, 0, 0, 0, requestText, requestLength)
 
     -- 原始槽31–36闭合为SL:ScheduleOnce(复位闭包, 3)。
     -- 复位闭包H[0]与本函数H[0]是同一个状态表引用。
-    SL:ScheduleOnce(make_helper_root_52_35_0(powerState), 3)
+    SL:ScheduleOnce(closure_root_52_35_0(powerState), 3)
 end
 
 
