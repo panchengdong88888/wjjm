@@ -4972,30 +4972,31 @@ end
 
 
 -- ============================================================================
--- 11.16 root/52/22：三项功能定时器停止与按钮复位（34条指令）
+-- 11.16 root/52/22：2秒延迟清理三项功能并同步按钮（34条指令）
 -- ============================================================================
--- 指令常量明确涉及blacklistTimer/blacklistbut、gatherTimer/yinguaibut、
--- rewardTimer/rewardbut三组状态。取消定时器并清空句柄是可确认主体。
--- 按钮复位操作通过resetButton适配回调承接，避免在缺少按钮标题常量证据时
--- 擅自把内部key当作界面显示文字。三个按钮key按原型常量原样传递。
-local function MakeStopAllFeatureStateReset_11_16(timerState, resetButton)
-    local function stopTimer(timerKey)
-        local timerHandle = timerState[timerKey]
-        if timerHandle then
-            SL:UnSchedule(timerHandle)
-            timerState[timerKey] = nil
-        end
-    end
-
+-- 原始顺序：仅当对应timer句柄存在时，调用callbackMap中的业务按钮回调关闭功能，
+-- 随后调用root/52/5同步闭包(key, false)。当前版本的计时器适配在MainLeftBottom.z，
+-- 因此timerState必须与三个业务按钮处理器使用同一张表；不能改用root52ModuleState。
+local function MakeStopAllFeatureStateReset_11_16(
+    timerState,
+    callbackMap,
+    resetButton
+)
     return function()
-        stopTimer("blacklistTimer")
-        resetButton("blacklistbut")
+        if timerState.blacklistTimer then
+            callbackMap.blacklistbut()
+            resetButton("blacklistbut", false)
+        end
 
-        stopTimer("gatherTimer")
-        resetButton("yinguaibut")
+        if timerState.gatherTimer then
+            callbackMap.yinguaibut()
+            resetButton("yinguaibut", false)
+        end
 
-        stopTimer("rewardTimer")
-        resetButton("rewardbut")
+        if timerState.rewardTimer then
+            callbackMap.rewardbut()
+            resetButton("rewardbut", false)
+        end
     end
 end
 
@@ -6783,7 +6784,8 @@ local function BuildMainLeftBottomCallbackMap_11_16(context)
     callbackMap.moneybut = context.resourceWindowHandler
     callbackMap.xiaotuibut = closure_root_52_12
 
-    return callbackMap
+    -- 同时返回root/52/5同步闭包，供root/52/22延迟清理复用同一实例。
+    return callbackMap, syncButtonToggle
 end
 
 
@@ -7210,7 +7212,7 @@ local function doInit_PlainButtons()
         SL:OpenCommonTipsPop(popupParams)
     end
 
-    local callbackMap = BuildMainLeftBottomCallbackMap_11_16({
+    local callbackMap, syncButtonToggle = BuildMainLeftBottomCallbackMap_11_16({
         timerState = MainLeftBottom.z,
         moduleState = MainLeftBottom,
         mainPanelState = MainLeftBottom.a,
@@ -7230,6 +7232,15 @@ local function doInit_PlainButtons()
             CreatePlainButton(uiParent, config, x, y, callbackMap)
         end
     end
+
+    -- root/52/22：按钮及callbackMap均已建立后，安排2秒延迟清理。
+    -- 复用BuildMainLeftBottomCallbackMap_11_16返回的同一个root/52/5状态同步闭包。
+    local delayedStopAllFeatures = MakeStopAllFeatureStateReset_11_16(
+        MainLeftBottom.z,
+        callbackMap,
+        syncButtonToggle
+    )
+    SL:ScheduleOnce(delayedStopAllFeatures, 2)
 
     MainLeftBottom.z.forgezodiacbut = MainLeftBottom.b.forgezodiacbut
     MainLeftBottom.z.forgezodiacbutCfg = buttonConfigByKey.forgezodiacbut
