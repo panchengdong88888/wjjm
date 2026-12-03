@@ -4253,36 +4253,35 @@ local function helper_root_52_24(
 end
 
 -- ============================================================================
--- 11.16 root/61：backCity（60条指令，0显式参数，0项捕获）
--- ============================================================================
--- 常量池明确指向QUICKUSE_DATA、盟重回城石、ITEM_COUNT、
--- ITEM_INDEX_BY_NAME、pairs、tonumber、UseItemByIndex及Name/Index字段。
--- 按该业务链恢复：在快捷使用数据中定位盟重回城石，确认背包数量后使用。
--- 本版root/61逐槽指令流尚未单独提取，故保留为依据常量与调用关系恢复的主体。
+-- 11.16 root/61：backCity（60条物理指令，0显式参数，0项捕获，0子原型）。
+-- 原始来源：MainLeftBottom 11.16原版.lua，SHA ceadad470b2f73e82e8ff90d0d6417816058adaa；
+-- 原版解析器解码142522字节且全部消费，root/61完整60槽已从该原始原型独立提取。
+-- 原始逻辑分两级：
+-- 1) 先按固定名称查询ITEM_INDEX_BY_NAME，再按名称查询ITEM_COUNT；
+--    itemIndex存在且tonumber(itemCount)>0时，直接使用该itemIndex并返回true。
+-- 2) 直接路径不满足时，再遍历QUICKUSE_DATA；名称包含“盟重回城石”时，
+--    直接使用该条目自身的Index并返回true；遍历完仍未命中则返回false。
 local function backCity()
-    local quickUseData = SL:GetMetaValue("QUICKUSE_DATA")
-    if type(quickUseData) ~= "table" then
-        return false
+    local itemIndex = SL:GetMetaValue(
+        "ITEM_INDEX_BY_NAME",
+        "盟重回城石"
+    )
+    local itemCount = tonumber(
+        SL:GetMetaValue("ITEM_COUNT", "盟重回城石")
+    ) or 0
+
+    if itemIndex and itemCount > 0 then
+        SL:UseItemByIndex(itemIndex)
+        return true
     end
 
+    local quickUseData = SL:GetMetaValue("QUICKUSE_DATA") or {}
     for _, quickUseItem in pairs(quickUseData) do
         if quickUseItem and quickUseItem.Name
             and string.find(quickUseItem.Name, "盟重回城石", 1, true)
         then
-            local itemIndex = tonumber(
-                SL:GetMetaValue("ITEM_INDEX_BY_NAME", quickUseItem.Name)
-            )
-
-            if itemIndex then
-                local itemCount = tonumber(
-                    SL:GetMetaValue("ITEM_COUNT", itemIndex)
-                ) or 0
-
-                if itemCount > 0 then
-                    SL:UseItemByIndex(itemIndex)
-                    return true
-                end
-            end
+            SL:UseItemByIndex(quickUseItem.Index)
+            return true
         end
     end
 
