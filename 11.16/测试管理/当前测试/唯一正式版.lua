@@ -210,11 +210,11 @@ end
 
 -- 11.16 root/75/0：8条物理指令，FindMonsterCandidates中的距离比较闭包。
 -- Opcode 79/96分别读取两个参数的_distance字段；Opcode 226检测a._distance < b._distance。
--- 按原版条件跳转的最终落点，Opcode 226对应的比较结果为a._distance <= b._distance。
--- Opcode 11返回该布尔值；此处按原版字节码恢复，不自行改写比较方向。
--- closure_root_75_0为原型路径合成定位名，不冒充原始函数名。
+-- 比较成立时跳过false赋值并返回true；不成立时写入false并返回。
+-- 原始闭包语义为严格小于；当前FindMonsterCandidates使用等价内联比较器。
+-- closure_root_75_0为原型路径合成定位名，当前正式版未发现独立调用点。
 local function closure_root_75_0(a, b)
-    return a._distance <= b._distance
+    return a._distance < b._distance
 end
 
 
