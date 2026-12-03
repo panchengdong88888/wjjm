@@ -814,15 +814,20 @@ end
 -- 11.16 root/52/28：7条物理指令，0个显式参数，1个upvalue。
 -- 父级root/52槽位556以Opcode178创建childIndex=28闭包，captureCount=1；
 -- 槽位557 Opcode132读取父级H[9]并绑定到本闭包H[0]。
--- Opcode324读取H[0]；Opcode7将H[0].GATHER_THRESHOLD设为11，并融合槽位3装载全局InitGatherMonsters；
--- Opcode123无参调用该全局函数；Opcode110写入一个未再使用的false临时值；
--- Opcode292返回当前N[0]（仍为InitGatherMonsters函数值），Opcode205位于return之后。
--- 父级root/52的H[9]已追到root槽633创建childIndex=52时的第10个捕获，来源为root N[8]；N[8]持有GetMapId、GetMapName、PlayerPos、GetDroppedItems、MoveTo、DiuItems等接口方法，原始变量名未证实，保留capturedUpvalue0占位。
+-- root/52/28：7条物理指令、0显式参数、1项upvalue捕获。
+-- Opcode324读取H[0]；Opcode7将H[0].GATHER_THRESHOLD设为11，并融合槽位3读取全局InitGatherMonsters；
+-- Opcode123无参调用该全局函数；Opcode110（A=0,B=1,C=0）写入N[0]=true；
+-- Opcode292执行return Y(N,0,0)，因此返回true；Opcode205位于无条件return之后，不可达。
+-- H[0]来自root/52 H[9]；root/52 H[9]又来自root槽633创建root/52时捕获的root N[8]。
+-- root N[8]同时承载GetMapId/GetMapName/PlayerPos/GetDroppedItems/MoveTo/DiuItems等方法及
+-- GATHER_THRESHOLD/CHECK_INTERVAL/ATTACK_WAIT_TIME配置；root/23的H[5]也捕获同一个root N[8]。
+-- 当前正式版将配置字段拆分到gatherConfig，初始化时已设置GATHER_THRESHOLD=11；
+-- yinguaibut当前入口直接调用InitGatherMonsters，阈值值由gatherConfig预置覆盖原始setter效果。
 -- make_helper_root_52_28为原型路径合成定位名，不是原始函数符号名。
 local function make_helper_root_52_28(capturedUpvalue0)
     capturedUpvalue0.GATHER_THRESHOLD = 11
     InitGatherMonsters()
-    return InitGatherMonsters
+    return true
 end
 
 
