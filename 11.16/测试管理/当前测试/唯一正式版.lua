@@ -5235,11 +5235,13 @@ end
 -- ============================================================================
 -- 11.16 root/52/8/0：模式1丢弃循环回调（5条指令，0显式参数）
 -- ============================================================================
--- 子原型常量只有dropMode与DiuItems；其职责是把父级捕获的模式值
--- 传给DiuItems。捕获值在父级创建点尚未按寄存器闭合，故显式承接。
-local function MakeDropMode1TimerCallback_11_16(dropMode, diuItems)
+-- root/52/8/0：5条指令、0参数、1项捕获；常量为DiuItems、dropMode。
+-- 与已完整提取的同组root/52/18/0相同，按单一状态表捕获恢复：
+-- 读取H[0].dropMode并调用全局DiuItems，不返回调用结果。
+-- /8/0本身尚未取得独立物理槽提取，故保留该同组结构推定标记。
+local function MakeDropMode1TimerCallback_11_16(timerState)
     return function()
-        return diuItems(dropMode)
+        DiuItems(timerState.dropMode)
     end
 end
 
@@ -5247,20 +5249,23 @@ end
 -- ============================================================================
 -- 11.16 root/52/8：模式1“丢全部物品”按钮处理器（49条指令，0显式参数）
 -- ============================================================================
--- 常量证据：DiuItems、dropMode=1、UnSchedule、dropTimer、isDiuing，
--- 以及“关闭丢全部物品”/“开启丢全部物品(模式1)”两条提示文本。
--- 按钮处理主体沿用同组root/52/18模式2的定时器状态结构；本函数不含
--- GUI按钮标题/颜色常量，因此不臆造模式2的按钮复位UI逻辑。
--- 父级11项捕获槽尚未闭合，以下以语义依赖工厂参数承接。
+-- 父级root/52槽650–654创建本闭包，captureCount=4：
+-- H[0]=root/52 H[3]独立状态表（当前适配为timerState）；
+-- H[1]=root/52 H[0]（PrintLog）；
+-- H[2]=root/52 H[1]（MainLeftBottom按钮映射表visibleItems）；
+-- H[3]=root/52 H[7]（Schedule包装函数）。
+-- DiuItems为全局函数，不作为闭包捕获；子闭包root/52/8/0只有1项状态表捕获。
+-- 当前函数体仍按49条原型的常量/分支信息恢复，未取得该49槽完整物理流；
+-- 第3捕获保留原始位置，不据此补造未证实的按钮操作。独立按钮视觉与拾取复位由root/52/15执行。
 local function MakeDropMode1ButtonHandler_11_16(
-    timerState, featureState, printLog, diuItems, schedule, syncButtonToggle
+    timerState, printLog, visibleItems, schedule
 )
     return function()
         if timerState.dropTimer and timerState.dropMode == 1 then
             printLog("关闭丢全部物品")
             SL:UnSchedule(timerState.dropTimer)
             timerState.dropTimer = nil
-            featureState.isDiuing = false
+            timerState.isDiuing = false
             return
         end
 
@@ -5270,16 +5275,10 @@ local function MakeDropMode1ButtonHandler_11_16(
         end
 
         timerState.dropMode = 1
-        -- 反向切换：开启“丢全部”模式时，同步复位“开丢弃”按钮。
-        if syncButtonToggle then
-            syncButtonToggle("diuqibut", false)
-        end
         printLog("开启丢全部物品(模式1)")
-        diuItems(timerState.dropMode)
+        DiuItems(timerState.dropMode)
 
-        local callback = MakeDropMode1TimerCallback_11_16(
-            timerState.dropMode, diuItems
-        )
+        local callback = MakeDropMode1TimerCallback_11_16(timerState)
         timerState.dropTimer = schedule(callback, 1.0)
     end
 end
@@ -6779,7 +6778,7 @@ local function BuildMainLeftBottomCallbackMap_11_16(context)
         timerState, PrintLog, timerState, schedule, visibleItems
     )
     callbackMap.dropallbut = MakeDropMode1ButtonHandler_11_16(
-        timerState, timerState, PrintLog, DiuItems, schedule, syncButtonToggle
+        timerState, PrintLog, visibleItems, schedule
     )
     callbackMap.moneybut = context.resourceWindowHandler
     callbackMap.xiaotuibut = closure_root_52_12
@@ -7254,7 +7253,11 @@ local function doInit_PlainButtons()
         )
     end
 
-    -- “丢全部”是独立按钮，但仍使用通用toggle回调更新标题和颜色。
+    -- root/52/15：独立“丢全部”按钮专用点击闭包。
+    -- 捕获顺序对应H[0]=callbackMap、H[1]=当前timerState适配表、
+    -- H[2]=MainLeftBottom按钮对象表、H[3]=root/52/5同一syncButtonToggle闭包。
+    -- 此回调先执行callbackMap.dropallbut（即root/52/8），再按真实dropTimer
+    -- 更新标题/颜色，并将diuqibut同步为false；不能替换为通用config翻转器。
     local dropAllConfig = {
         key = "dropallbut",
         name = "开丢全部",
@@ -7266,9 +7269,17 @@ local function doInit_PlainButtons()
         uiParent, "dropallbut", dropAllConfig.name, 200
     )
     if dropAllButton then
+        local dropAllClickUpvalues = {
+            callbackMap,
+            MainLeftBottom.z,
+            MainLeftBottom,
+            syncButtonToggle,
+        }
         GUI:addOnClickEvent(
             dropAllButton,
-            helper_root_52_32_0(callbackMap, dropAllConfig, dropAllButton)
+            function()
+                SyncDropAllButtonVisual_11_16(dropAllClickUpvalues)
+            end
         )
     end
 
