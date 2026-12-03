@@ -1012,15 +1012,18 @@ local function make_helper_root_50_3(capturedWindow)
 end
 
 
--- root/62：33条物理指令、0个显式参数、8项常量、0个子原型。
--- 原始函数体通过ipairs(H[0])遍历名称表；每项按名称读取ITEM_INDEX_BY_NAME，
--- 再按同一itemName读取ITEM_COUNT并执行tonumber，数量缺失/非数字时回退0。
--- itemIndex存在且itemCount>0时，调用SL:UseItemByIndex(itemIndex)，并返回itemName；
--- 遍历结束未命中时返回nil。原始函数体只读取H[0]，没有显式参数。
--- 已核对root父级Opcode121/387闭包创建记录，未发现childIndex=62的创建事件；
--- 因此H[0]真实来源、该闭包在本版的活动注册/调用关系仍待确认。
--- 下方工厂参数仅是承载H[0]的保守适配入口，不代表root/62原型有一个显式参数，
--- 也不把randomTeleportItemNames认定为本版原始父级局部变量。
+-- 11.16 root/62：33条物理指令、0个显式参数、8项常量、1个upvalue。
+-- root父级槽411 Opcode199创建N[60]空表；槽412装入“随机传送石”；槽413 Opcode208按SETLIST语义
+-- 将N[61]写入N[60][1]，得到名称表{"随机传送石"}。槽414–417只覆盖N[61]，不改变N[60]。
+-- root父级槽481 Opcode178创建childIndex=62闭包，槽482 Opcode243捕获父级N[60]到本闭包H[0]。
+-- root父级槽558创建root/34（274槽、13项捕获）；槽567将父级N[72]（root/62闭包）捕获为root/34 H[8]；
+-- 槽571再将同一N[60]名称表捕获为root/34 H[12]，供无道具提示的table.concat使用。
+-- 原始函数体通过ipairs(H[0])遍历名称表；按名称读取ITEM_INDEX_BY_NAME及ITEM_COUNT，
+-- 将数量经tonumber转换，缺失/非数字回退0；itemIndex存在且itemCount>0时调用SL:UseItemByIndex(itemIndex)，
+-- 并返回itemName；遍历结束未命中时返回nil。原型自身无显式参数，只有H[0]捕获。
+-- 当前正式版以makeUseItemByIndex(names)工厂适配该零参数闭包；BlacklistPlayerDetection的本地
+-- blacklistFindAndUseRandomTeleport对应root/34 H[8]行为；blacklistRandomTeleportNames对应H[12]，
+-- 工厂闭包与提示共用同一名称表。工厂参数仅承载H[0]，不是root/62的显式参数。
 local function makeUseItemByIndex(randomTeleportItemNames)
     return function()
         for _, itemName in ipairs(randomTeleportItemNames) do
@@ -2499,8 +2502,10 @@ local function getMainLeftBottomBlacklistState()
 end
 
 
--- 11.16 root/47：BlacklistPlayerDetection（216条物理指令，0参数、无子原型）。
--- 依据root/47原始VM逐槽恢复；父级13项捕获改为本地闭包依赖，保留原始调用顺序。
+-- 11.16 root/34候选：BlacklistPlayerDetection（274条物理指令、0参数、43项常量、13项父级捕获）。
+-- 原型身份按常量集合与本版父级闭包创建记录高置信匹配；274槽函数主体仍采用跨版本业务体，未逐槽核验。
+-- 父级H[8]来自root/62闭包（随机传送道具使用）；H[12]来自同一随机传送名称表。
+-- 当前明文通过makeUseItemByIndex工厂及共享名称表承接这两项依赖；root/47实际为独立的ScheduleOnce包装函数。
 local blacklistInstallDamageHook = MakeInstallDamageHook(MainLeftBottom.a, PrintLog)
 local blacklistRandomTeleportNames = {"随机传送石"}
 local blacklistFindAndUseRandomTeleport =
