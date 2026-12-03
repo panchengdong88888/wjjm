@@ -3024,7 +3024,7 @@
       "parameter_count": 0,
       "instruction_count": 80,
       "candidate_name": "make_helper_root_50_0",
-      "identity_status": "匿名确认回调；80槽主体已恢复",
+      "identity_status": "匿名确认回调；80槽主体、8项父级捕获及参数条件均已核验",
       "constants": [
         "Win_Close",
         "string",
@@ -3043,7 +3043,80 @@
         "TextInput_setString"
       ],
       "instruction_stream_exported": true,
-      "instruction_stream_export_status": "已写入唯一明文"
+      "instruction_stream_export_status": "已写入唯一明文",
+      "recovery_note": "80/80槽执行逻辑：读取价格输入并去空白，校验非空纯数字；若第4参数非nil则读取并校验物品名称；关闭窗口后调用H[7](tonumber(priceText), itemName, callbackFlag)。H[5]=(第5参数~=nil)，H[6]=第5参数状态；只有H[5]=true且H[6]=false时第三实参为false，否则为nil。",
+      "parent_closure": {
+        "parent": "root/50",
+        "create_slot": 378,
+        "create_opcode": 121,
+        "child_index": 0,
+        "capture_count": 8,
+        "captures": [
+          {
+            "slot": 379,
+            "opcode": 243,
+            "parent_register": 23,
+            "child_upvalue": 0,
+            "identity": "价格输入框TextInput对象"
+          },
+          {
+            "slot": 380,
+            "opcode": 243,
+            "parent_register": 24,
+            "child_upvalue": 1,
+            "identity": "格式提示Text对象"
+          },
+          {
+            "slot": 381,
+            "opcode": 243,
+            "parent_register": 8,
+            "child_upvalue": 2,
+            "identity": "第4参数是否非nil的名称校验开关"
+          },
+          {
+            "slot": 382,
+            "opcode": 243,
+            "parent_register": 19,
+            "child_upvalue": 3,
+            "identity": "可选物品名称TextInput对象；仅名称输入分支创建"
+          },
+          {
+            "slot": 383,
+            "opcode": 243,
+            "parent_register": 7,
+            "child_upvalue": 4,
+            "identity": "GUI:Win_Create返回的窗口对象"
+          },
+          {
+            "slot": 384,
+            "opcode": 243,
+            "parent_register": 9,
+            "child_upvalue": 5,
+            "identity": "第5参数是否非nil；决定模式按钮分支是否执行"
+          },
+          {
+            "slot": 385,
+            "opcode": 243,
+            "parent_register": 20,
+            "child_upvalue": 6,
+            "identity": "第5参数模式状态；父级槽182从N[4]复制，模式分支内规范为true/false"
+          },
+          {
+            "slot": 386,
+            "opcode": 243,
+            "parent_register": 2,
+            "child_upvalue": 7,
+            "identity": "第三个显式参数，即确认回调"
+          }
+        ],
+        "branch_evidence": "父级槽37–40以N[4]==nil生成N[9]=(第5参数~=nil)；槽182执行N[20]=N[4]；槽183 Opcode289在N[9]为真时跳过槽184，进入185–285模式控件分支；N[9]为假时执行槽184跳过该分支。"
+      },
+      "reconstruction": {
+        "status": "verified_body_parent_capture_and_conditional_mode_argument",
+        "description": "价格不能为空且必须匹配^%d+$；价格和可选名称去除空白。第4参数非nil时强制读取并校验非空名称；随后关闭窗口并调用确认回调，第三实参仅在第5参数显式false时为false，其它情况nil。",
+        "confidence": "80_physical_slots_parent_capture_descriptors_control_flow_and_official_gui_parameter_docs_verified",
+        "unresolved": "TextInput_getString文档仅声明widget参数，未单列返回值类型；未执行Lua编译、APK或游戏内确认按钮测试。"
+      }
     },
     {
       "preorder_id": 74,
@@ -3055,9 +3128,9 @@
       "parameter_count": 0,
       "instruction_count": 5,
       "candidate_name": "make_helper_root_50_1（合成定位名）",
-      "identity_status": "匿名叠加按钮点击回调；H[0]/H[1]父级来源与活动注册关系已确认",
+      "identity_status": "匿名叠加按钮点击回调原型；5槽及2项捕获已核，父级仅在第五参数非nil时创建/注册",
       "constants": [],
-      "recovery_note": "5槽完整恢复；H[0]=父N[20]共享模式状态，H[1]=父N[24]颜色同步回调；执行时将共享状态写为true并调用H[1]。",
+      "recovery_note": "5槽完整恢复；H[0]=父N[20]共享模式状态，H[1]=root/50/4颜色同步回调；执行时写共享状态true并调用H[1]()。父级槽183判断N[9]=(第五参数~=nil)，为真才进入模式按钮创建/注册分支。",
       "parent_closure": {
         "parent": "root/50",
         "create_slot": 243,
@@ -3082,13 +3155,14 @@
         ],
         "registration_call_slot": 246,
         "button_register": 22,
-        "button_identity": "numInputModeStack叠加按钮"
+        "button_identity": "numInputModeStack叠加按钮",
+        "active_binding": "条件活动：父级槽183 Opcode289仅当第五参数非nil时跳过槽184并进入185–285；槽243/244/245创建并捕获本闭包，槽242准备N[22]叠加按钮，槽246注册点击回调。第五参数为nil时该段跳过。"
       },
       "reconstruction": {
-        "status": "verified_body_parent_capture_registration_and_active_source",
-        "description": "槽1写true；槽2写H[0]；槽3读取H[1]；槽4无参调用H[1]()；槽5结束。父级将闭包注册到叠加按钮，执行后共享模式状态为true并刷新两按钮颜色。",
+        "status": "verified_body_parent_capture_and_conditional_registration",
+        "description": "槽1写true；槽2写H[0]；槽3读取H[1]；槽4无参调用H[1]()；槽5结束。只有第五参数非nil时父级才创建叠加按钮并将本闭包注册到该按钮。",
         "confidence": "targeted_full_vm_reparse_and_parent_capture_descriptors_verified",
-        "unresolved": "原始匿名闭包符号名未知"
+        "unresolved": "原始匿名闭包符号名未知；游戏内按钮点击尚未执行测试"
       }
     },
     {
@@ -3101,9 +3175,9 @@
       "parameter_count": 0,
       "instruction_count": 5,
       "candidate_name": "make_helper_root_50_2（合成定位名）",
-      "identity_status": "匿名单个按钮点击回调；H[0]/H[1]父级来源与活动注册关系已确认",
+      "identity_status": "匿名单个按钮点击回调原型；5槽及2项捕获已核，父级仅在第五参数非nil时创建/注册",
       "constants": [],
-      "recovery_note": "5槽完整恢复；H[0]=父N[20]共享模式状态，H[1]=父N[24]颜色同步回调；执行时将共享状态写为false并调用H[1]。",
+      "recovery_note": "5槽完整恢复；H[0]=父N[20]共享模式状态，H[1]=root/50/4颜色同步回调；执行时写共享状态false并调用H[1]()。父级槽183判断N[9]=(第五参数~=nil)，为真才进入模式按钮创建/注册分支。",
       "parent_closure": {
         "parent": "root/50",
         "create_slot": 280,
@@ -3128,13 +3202,14 @@
         ],
         "registration_call_slot": 285,
         "button_register": 23,
-        "button_identity": "numInputModeSingle单个按钮"
+        "button_identity": "numInputModeSingle单个按钮",
+        "active_binding": "条件活动：父级槽183 Opcode289仅当第五参数非nil时跳过槽184并进入185–285；槽280/281/282创建并捕获本闭包，槽279准备N[23]单个按钮，槽285注册点击回调。第五参数为nil时该段跳过。"
       },
       "reconstruction": {
-        "status": "verified_body_parent_capture_registration_and_active_source",
-        "description": "槽1写false；槽2 Opcode330写H[0]并融合槽3 Opcode127读取H[1]；槽4无参调用H[1]()；槽5结束。父级将闭包注册到单个按钮，执行后共享模式状态为false并刷新两按钮颜色。",
+        "status": "verified_body_parent_capture_and_conditional_registration",
+        "description": "槽1写false；槽2 Opcode330写H[0]并融合槽3 Opcode127读取H[1]；槽4无参调用H[1]()；槽5结束。只有第五参数非nil时父级才创建单个按钮并将本闭包注册到该按钮。",
         "confidence": "targeted_full_vm_reparse_and_parent_capture_descriptors_verified",
-        "unresolved": "原始匿名闭包符号名未知"
+        "unresolved": "原始匿名闭包符号名未知；游戏内按钮点击尚未执行测试"
       }
     },
     {
@@ -3195,14 +3270,14 @@
       "parameter_count": 0,
       "instruction_count": 23,
       "candidate_name": "MakeInputModeColorSync_11_16（合成定位名）",
-      "identity_status": "匿名输入模式按钮颜色同步回调；父级3项捕获来源与活动接线已确认，原始符号名未知",
+      "identity_status": "匿名模式按钮颜色同步回调原型；23槽、3项捕获与官方API参数已核，父级条件接线已确认",
       "constants": [
         "Button_setTitleColor",
         "GUI",
         "#ffffff",
         "#00ff00"
       ],
-      "recovery_note": "23槽完整闭合；H[0]=stackButton、H[1]=共享模式布尔状态、H[2]=singleButton；官方Button_setTitleColor参数已核验。root/50/1与root/50/2点击状态写入另行核验。",
+      "recovery_note": "23槽完整闭合；H[0]=stackButton、H[1]=共享模式状态N[20]、H[2]=singleButton；状态true时stackButton绿/singleButton白，状态false时相反。父级仅在第五参数非nil时创建并注册模式按钮回调。",
       "parent_closure": {
         "parent": "root/50",
         "create_slot": 206,
@@ -3231,13 +3306,13 @@
             "identity": "singleButton；父级槽248创建numInputModeSingle，槽255写入N[23]"
           }
         ],
-        "active_binding": "root/50/4由root/50/1和root/50/2捕获并调用；父级分别在槽243、280创建两个点击回调并注册到N[22]、N[23]"
+        "active_binding": "条件活动：父级槽183 Opcode289仅当第五参数非nil时跳过槽184并进入185–285；槽206–209创建并捕获本颜色同步闭包，再由root/50/1、root/50/2点击回调调用；第五参数为nil时整段跳过。"
       },
       "reconstruction": {
-        "status": "verified_body_parent_capture_and_api",
-        "description": "23条指令闭合为两次GUI:Button_setTitleColor调用。H[0]为stackButton，H[1]为共享模式状态，H[2]为singleButton；状态为true时stackButton绿、singleButton白，状态为false时反之。唯一正式版refreshModeColor的两次调用顺序相反，但映射一致。",
+        "status": "verified_body_parent_capture_api_and_conditional_registration",
+        "description": "23条指令闭合为两次GUI:Button_setTitleColor调用。H[0]=stackButton、H[1]=共享状态、H[2]=singleButton；true时stackButton绿/singleButton白，false时反之。父级创建/注册依第五参数非nil条件执行。",
         "confidence": "raw_child_instructions_parent_capture_descriptors_parent_widget_assignments_and_official_api_doc_verified",
-        "unresolved": "root/50/1与root/50/2的状态写入值需另行核验；原始匿名符号名未知"
+        "unresolved": "原始匿名闭包符号名未知；未执行游戏内点击测试"
       }
     },
     {
