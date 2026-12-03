@@ -640,10 +640,12 @@ local function make_helper_root_2_0(capturedList)
 end
 
 -- 11.16 root/2/2：13条物理指令；参数1；upvalue H[0]。
--- Opcode 45融合装载ipairs与Opcode 234读取H[0]；
--- Opcode 122与Opcode 250使用相同的迭代器推进分派逻辑；
--- Opcode 294比较参数与当前元素；命中返回true，迭代结束返回false。
--- 与root/2/0共享同一父原型的H[0]槽位；其业务变量名仍待父级映射。
+-- 11.16 root/2/2：13条物理指令；1个显式参数、1项upvalue H[0]。
+-- root/2槽位113的Opcode387创建childIndex=2闭包；槽位114的Opcode243将父级N[8]捕获为H[0]。
+-- N[8]由root/2槽位104–108构造，内容为“时装羽毛”“称号证明”“生肖魔石”三项精确名称。
+-- 闭包通过ipairs遍历H[0]，与参数value逐项精确相等比较；命中返回true，迭代结束返回false。
+-- root/2仅在mode==1分支调用本闭包并对结果取反；DiuItems使用通用containsExact(specialNames, item.Name)实现相同行为。
+-- Opcode45融合装载ipairs与Opcode234读取H[0]；Opcode122与Opcode250使用同一迭代器推进分派逻辑。
 local function make_helper_root_2_2(capturedList)
     return function(value)
         for _, item in ipairs(capturedList) do
@@ -2042,6 +2044,7 @@ local function DiuItems(mode)
         "终极雷霆护腕", "终极雷霆戒指", "终极雷霆腰带", "终极雷霆战靴",
         "时装羽毛", "称号证明", "生肖魔石",
     }
+    -- 对应root/2/2捕获的父级N[8]：三项精确名称；原始mode==1分支调用后取反，本版由containsExact复用同一匹配逻辑。
     local specialNames = { "时装羽毛", "称号证明", "生肖魔石" }
 
     local function containsExact(list, value)
