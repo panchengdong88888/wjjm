@@ -3130,14 +3130,51 @@
       "child_count": 0,
       "parameter_count": 0,
       "instruction_count": 23,
-      "candidate_name": null,
-      "identity_status": "待识别",
+      "candidate_name": "MakeInputModeColorSync_11_16（合成定位名）",
+      "identity_status": "匿名输入模式按钮颜色同步回调；父级3项捕获来源与活动接线已确认，原始符号名未知",
       "constants": [
         "Button_setTitleColor",
         "GUI",
         "#ffffff",
         "#00ff00"
-      ]
+      ],
+      "recovery_note": "23槽完整闭合；H[0]=stackButton、H[1]=共享模式布尔状态、H[2]=singleButton；官方Button_setTitleColor参数已核验。root/50/1与root/50/2点击状态写入另行核验。",
+      "parent_closure": {
+        "parent": "root/50",
+        "create_slot": 206,
+        "create_opcode": 387,
+        "child_index": 4,
+        "capture_count": 3,
+        "capture_slots": [
+          207,
+          208,
+          209
+        ],
+        "captures": [
+          {
+            "child_upvalue": 0,
+            "parent_register": 22,
+            "identity": "stackButton；父级槽211创建numInputModeStack，槽218写入N[22]"
+          },
+          {
+            "child_upvalue": 1,
+            "parent_register": 20,
+            "identity": "共享模式布尔状态"
+          },
+          {
+            "child_upvalue": 2,
+            "parent_register": 23,
+            "identity": "singleButton；父级槽248创建numInputModeSingle，槽255写入N[23]"
+          }
+        ],
+        "active_binding": "root/50/4由root/50/1和root/50/2捕获并调用；父级分别在槽243、280创建两个点击回调并注册到N[22]、N[23]"
+      },
+      "reconstruction": {
+        "status": "verified_body_parent_capture_and_api",
+        "description": "23条指令闭合为两次GUI:Button_setTitleColor调用。H[0]为stackButton，H[1]为共享模式状态，H[2]为singleButton；状态为true时stackButton绿、singleButton白，状态为false时反之。唯一正式版refreshModeColor的两次调用顺序相反，但映射一致。",
+        "confidence": "raw_child_instructions_parent_capture_descriptors_parent_widget_assignments_and_official_api_doc_verified",
+        "unresolved": "root/50/1与root/50/2的状态写入值需另行核验；原始匿名符号名未知"
+      }
     },
     {
       "preorder_id": 78,
