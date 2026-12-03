@@ -373,21 +373,27 @@ local function Nested_find(searchText)
 end
 
 
--- 11.16 root/72：按名称片段检索当前已装备数据（32条物理指令；1个参数；无子原型）。
--- 常量池：find、GetMetaValue、string、Name、1、pairs、SL、ALL_EQUIP_DATAS。
--- 遍历SL:GetMetaValue("ALL_EQUIP_DATAS")，对每项Name从第1个字符起执行string.find；
--- 命中时返回对应装备数据对象，未命中返回nil。root/79将返回值用于真值分支，
--- 以此判断某生肖装备是否已存在于当前装备数据中。
--- helper_root_72为原型路径合成定位名，原始函数符号名未从外部注册点确认。
+-- 11.16 root/72：已装备名称片段存在性查询（32条物理槽；1个参数；无子原型/捕获）。
+-- 原始槽5–7：ALL_EQUIP_DATAS为nil/false时将遍历源替换为空表；
+-- 槽8–10构造pairs迭代器；槽12/14–16跳过nil物品及nil Name。
+-- 槽17–23调用string.find(item.Name, searchText, 1, true)，plain=true普通子串匹配；
+-- 命中后槽26设true并于槽27返回；遍历结束槽30设false、槽31返回false。
+-- root/79只按返回真值决定当前生肖是否已装备。函数原始导出名未知，保留合成定位名helper_root_72。
 local function helper_root_72(searchText)
     local allEquipData = SL:GetMetaValue("ALL_EQUIP_DATAS")
+    if not allEquipData then
+        allEquipData = {}
+    end
+
     for _, item in pairs(allEquipData) do
-        if string.find(item.Name, searchText, 1) then
-            return item
+        if item and item.Name then
+            if string.find(item.Name, searchText, 1, true) then
+                return true
+            end
         end
     end
 
-    return nil
+    return false
 end
 
 
