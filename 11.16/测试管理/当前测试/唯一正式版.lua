@@ -201,14 +201,11 @@ local function closure_root_52_35_0(capturedPowerState)
 end
 
 
--- 11.16 root/71/0：6条物理指令、无参数、无子原型。
--- Opcode 253加载SL并融合Opcode 393准备RequestAddBlacklistByName方法调用；
--- Opcode 9读取H[0]环境表并融合Opcode 410读取全局name；
--- 最终以name作为唯一参数调用SL:RequestAddBlacklistByName。
--- closure_root_71_0为原型路径合成定位名，不冒充原始函数名。
-local function closure_root_71_0()
-    SL:RequestAddBlacklistByName(name)
-end
+-- 11.16 root/71/0：6条物理槽、0个显式参数、0个子原型、1项upvalue。
+-- root/71槽42创建该闭包，槽43捕获父级N[0]（lastAttacker记录表）为H[0]；
+-- 槽3–4从H[0]读取name字段，槽5调用SL:RequestAddBlacklistByName(lastAttacker.name)。
+-- 当前正式版在DeathAutoBlacklist的ScheduleOnce回调内联重建此闭包；
+-- 不保留先前错误的无捕获桩函数（其读取全局name，与原型捕获不符）。
 
 
 -- 11.16 root/75/0：8条物理指令，FindMonsterCandidates中的距离比较闭包。
@@ -2743,8 +2740,10 @@ end
 MainLeftBottom.a.onDamageMsg = onDamageMsg
 
 
--- 11.16 root/71：DeathAutoBlacklist（47条指令，0参数、1个子闭包）。
--- 子闭包root/71/0已恢复为SL:RequestAddBlacklistByName(name)。
+-- 11.16 root/71：DeathAutoBlacklist（47条物理槽，0个显式参数、15项常量、1个子闭包）。
+-- 原始捕获：H[0]=MainLeftBottom.a.blacklist；H[1]=PrintLog；
+-- H[2]=FindBlacklistPlayer；H[3]=ShowLocalNoticeByType（root/80自定义提示包装）。
+-- 子闭包root/71/0在每次ScheduleOnce创建时捕获lastAttacker表；回调到期后读取该表的name字段。
 function DeathAutoBlacklist()
     local blacklistState = getMainLeftBottomBlacklistState()
     local lastAttacker = blacklistState.lastAttacker
@@ -2769,6 +2768,9 @@ function DeathAutoBlacklist()
     end
     ShowLocalNoticeByType("自动拉黑：" .. lastAttacker.name)
 
+    -- root/71槽36–39建立0..5、步长1的数值for循环；
+    -- 槽42–43每轮创建root/71/0并捕获当前lastAttacker表，
+    -- 槽44–46按0.5 * retryIndex错峰调度，合计6次请求。
     for retryIndex = 0, 5 do
         SL:ScheduleOnce(function()
             SL:RequestAddBlacklistByName(lastAttacker.name)
