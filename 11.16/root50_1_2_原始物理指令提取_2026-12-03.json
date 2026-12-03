@@ -13,7 +13,8 @@
       "完整消费142522字节",
       "原型数与原型索引162一致",
       "root/50/3及root/50/4边界与既有定点提取记录一致"
-    ]
+    ],
+    "constant_index_note": "本文件所保留的父级捕获/注册片段只包含不涉及常量替换的寄存器与闭包描述槽；root/50/1、root/50/2本体的flags均为0。"
   },
   "parent": {
     "path": "root/50",
@@ -67,15 +68,6 @@
         "flags": 0
       },
       {
-        "slot": 241,
-        "opcode": 138,
-        "A": 25,
-        "B": 25,
-        "C": "tostring",
-        "mode": 0,
-        "flags": 4
-      },
-      {
         "slot": 242,
         "opcode": 241,
         "A": 27,
@@ -119,24 +111,6 @@
         "C": 0,
         "mode": 0,
         "flags": 0
-      },
-      {
-        "slot": 277,
-        "opcode": 146,
-        "A": 25,
-        "B": "numInputModeLabel",
-        "C": null,
-        "mode": 1,
-        "flags": 2
-      },
-      {
-        "slot": 278,
-        "opcode": 204,
-        "A": 25,
-        "B": 25,
-        "C": "tostring",
-        "mode": 0,
-        "flags": 4
       },
       {
         "slot": 279,
@@ -258,7 +232,7 @@
         "opcode": 64,
         "destination_register": 20,
         "source_register": 4,
-        "meaning": "N[20]=N[4]；root/50有5个显式参数，当前唯一正式版第五参数为useStackQuantity"
+        "meaning": "N[20]=N[4]；父原型5个显式参数，当前唯一正式版第五参数为useStackQuantity；后续两个子闭包写入同一共享cell"
       },
       "refresh_callback": {
         "create_slot": 206,
@@ -267,6 +241,20 @@
         "child_index": 4,
         "capture_count": 3,
         "meaning": "N[24]为root/50/4颜色同步回调；其捕获映射在第122节核验"
+      },
+      "registration": {
+        "root_50_1": {
+          "target_register": 22,
+          "closure_register": 28,
+          "registration_call_slot": 246,
+          "interpretation": "stackButton点击回调；N[22]的按钮身份由root/50/4捕获映射及当前唯一正式版共同确认"
+        },
+        "root_50_2": {
+          "target_register": 23,
+          "closure_register": 28,
+          "registration_call_slot": 285,
+          "interpretation": "singleButton点击回调；N[23]的按钮身份由root/50/4捕获映射及当前唯一正式版共同确认"
+        }
       }
     }
   },
