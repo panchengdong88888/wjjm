@@ -3550,24 +3550,28 @@ local function closure_root_15_0(capturedUpvalues, messageOrType)
     SL:ShowSystemTips(messageOrType)
 end
 
--- 11.16 root/15：拍卖行金条上架入口（87条物理指令，3个显式参数，5个捕获值）。
--- 捕获映射：H[0]=父级root N[40]（当前入口主体不直接解释其原始名称）；
--- H[1]=MainLeftBottom.z；H[2]=ShowLocalNoticeByType；
--- H[3]=PrintLog；H[4]=Schedule。
+-- 11.16 root/15：拍卖行金条上架入口（87条物理指令，3个显式参数，5个原始捕获值）。
+-- 原始捕获映射：H[0]=root/76拍卖货币ID读取函数；H[1]=MainLeftBottom.z；
+-- H[2]=ShowLocalNoticeByType；H[3]=PrintLog；H[4]=Schedule。
+-- 当前适配器保持上述5个捕获位置，并将结束提示回调附加为capturedUpvalues[6]。
 -- 参数按本版寄存器用途命名：unitPrice=N[0]、currencyName=N[1]、
 -- useStackQuantity=N[2]。回调由H[0]装入N[3]并传给root/15/1。
 -- root/15/1和root/15/0均已独立恢复，以下只负责初始化、旧定时器清理和启动上架轮询。
 
 local function startPutinGold(capturedUpvalues, unitPrice, currencyName, useStackQuantity)
+    -- 保留root/15原始H[0]：通过root/76读取当前拍卖货币ID。
+    local getAuctionMoneyID = capturedUpvalues[1]
     local state = capturedUpvalues[2]
     local showLocalNoticeByType = capturedUpvalues[3]
     local printLog = capturedUpvalues[4]
     local schedule = capturedUpvalues[5]
+    -- 结束提示回调是当前适配器额外追加的第6项捕获值。
+    local callback = capturedUpvalues[6]
 
     currencyName = currencyName or "金条"
 
-    -- 原始入口先处理拍卖行货币状态；货币未就绪时提示并终止本次上架。
-    local auctionMoney = SL:GetMetaValue("AUCTION_MONEY")
+    -- root/76按3.40.x官方元变量定义读取int型货币ID；货币未就绪时终止本次上架。
+    local auctionMoney = getAuctionMoneyID()
     if not auctionMoney then
         SL:ShowSystemTips("未获取到拍卖行货币")
         return
@@ -3597,7 +3601,6 @@ local function startPutinGold(capturedUpvalues, unitPrice, currencyName, useStac
         state.putinTimer = nil
     end
 
-    local callback = capturedUpvalues[1]
     local putinCallbackUpvalues = {
         SL,
         currencyName,
@@ -3624,11 +3627,13 @@ end
 
 -- ============================================================================
 -- 11.16 root/76：拍卖货币ID读取辅助函数（25条物理指令，0参数）。
--- 3.40.x元变量文档定义AUCTION_MONEY为int，直接返回当前拍卖货币ID；
--- 不再将其误判为货币列表并遍历。
+-- 原始25槽的旧数据路径：读取AUCTION_MONEY后按ipairs遍历，优先返回name为“元宝”的条目id，
+-- 未命中时回退首条数据的id；该旧路径预期AUCTION_MONEY为表。
+-- 3.40.x官方元变量文档现将AUCTION_MONEY定义为int型拍卖货币ID，
+-- 因此当前正式版按目标框架的标量返回类型适配，不再对整数执行ipairs。
+-- 父级root槽286创建本函数，root槽287创建root/15并在槽288将本函数捕获为H[0]。
 -- ============================================================================
 local function helper_root_76()
-    -- 3.40.x文档明确AUCTION_MONEY直接返回拍卖行货币ID（整数），不是货币列表。
     return tonumber(SL:GetMetaValue("AUCTION_MONEY"))
 end
 
@@ -7314,11 +7319,12 @@ local function doInit_PlainButtons()
         )
     end
     local putinCaptures = {
-        putinCompletionCallback,
+        helper_root_76,
         MainLeftBottom.z,
         ShowLocalNoticeByType,
         PrintLog,
         putinSchedule,
+        putinCompletionCallback,
     }
     MainLeftBottom.a.startPutinGold = function(price, itemName, useStackQuantity)
         return startPutinGold(
