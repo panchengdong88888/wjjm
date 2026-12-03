@@ -711,21 +711,25 @@ end
 
 
 -- 11.16 root/50/1：5条物理指令，0个显式参数，2个upvalue。
--- 已确认寄存器行为：先将H[0]写为false，再无参数调用H[1]，随后结束。
--- capturedState与capturedCallback是工厂层的显式捕获占位，不是已确认的父级局部变量原名。
-local function make_helper_root_50_1(capturedState, capturedCallback)
+-- 父级root/50槽243创建childIndex=1；槽244/245依次捕获N[20]共享模式状态与N[24]颜色同步回调。
+-- 父级在槽242准备N[22]按钮作为事件目标，槽246注册该闭包；N[22]为numInputModeStack叠加按钮。
+-- 原始执行：N[0]=true -> H[0]=N[0] -> 读取H[1] -> 无参调用H[1]() -> 结束。
+-- 这里的capturedStateSetter是写回共享upvalue cell的适配器，不是原始局部变量名，也不是布尔值副本。
+local function make_helper_root_50_1(capturedStateSetter, capturedCallback)
     return function()
-        capturedState = false
+        capturedStateSetter(true)
         capturedCallback()
     end
 end
 
 -- 11.16 root/50/2：5条物理指令，0个显式参数，2个upvalue。
--- Opcode330融合写入H[0]=false并读取H[1]，随后无参数调用H[1]并结束。
--- 与root/50/1的最终闭包效果一致；保留独立原型定位名，不合并原型身份。
-local function make_helper_root_50_2(capturedState, capturedCallback)
+-- 父级root/50槽280创建childIndex=2；槽281/282依次捕获同一N[20]共享模式状态与N[24]颜色同步回调。
+-- 父级在槽279准备N[23]按钮作为事件目标，槽285注册该闭包；N[23]为numInputModeSingle单个按钮。
+-- 原始执行：N[0]=false -> Opcode330写H[0]=false并融合槽3读取H[1] -> 无参调用H[1]() -> 结束。
+-- 与root/50/1分别保留true/false状态写入；两个原型不能合并。
+local function make_helper_root_50_2(capturedStateSetter, capturedCallback)
     return function()
-        capturedState = false
+        capturedStateSetter(false)
         capturedCallback()
     end
 end
@@ -6576,6 +6580,9 @@ local function inputNumber(title, initialPrice, onConfirm, itemName, useStackQua
         )
     end
 
+    -- 原始闭包对应关系：root/50/2绑定singleButton，写共享H[0]=false后调用root/50/4；
+    -- root/50/1绑定stackButton，写共享H[0]=true后调用同一个root/50/4。
+    -- 此处内联写入capturedUpvalues[5]，保证root/50/0确认回调和颜色同步回调读取同一共享模式状态。
     GUI:addOnClickEvent(singleButton, function()
         capturedUpvalues[5] = false
         refreshModeColor()
