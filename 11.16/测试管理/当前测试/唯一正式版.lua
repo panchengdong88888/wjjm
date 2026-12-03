@@ -2384,11 +2384,14 @@ end
 MainLeftBottom.main = AccountIDValidation
 
 
--- 11.16 root/68：InstallDamageHook（40条指令）及其子闭包root/68/0（18条指令）。
--- 本版父原型常量包含gameMapController、mNetMsgHandle、MsgType、
--- MSG_SC_DAMAGE_HP、__ylwHookedOrigin及挂钩提示；子原型常量包含
--- onDamageMsg、function、pcall、type。两层结构与11.9同职责实现的参数数、
--- 指令数、常量和子原型数量吻合。
+-- 11.16 root/68：InstallDamageHook（40条物理槽，0个显式参数、1个子原型）
+-- 及子闭包root/68/0（18条物理槽、2个显式参数、无子原型）。
+-- 原始父级root槽550 Opcode178创建root/68；槽551/552分别捕获父级N[0]/N[4]。
+-- 父级N[0]是MainLeftBottom.a状态表；N[4]是root/51日志闭包（当前明文映射为PrintLog）。
+-- root/68槽30创建root/68/0：槽31 Opcode132捕获父级H[0]，槽32 Opcode243捕获父级N[2]；
+-- 因此子H[0]=MainLeftBottom.a，子H[1]=当前消息处理器originalHandler。
+-- 下方MakeInstallDamageHook(mainLeftBottomState, printLog)是明文适配工厂，用来绑定root/68的两个upvalue；
+-- 这两个工厂参数不是原始root/68的显式参数。root/68本体为0显式参数，40槽控制流已逐槽闭合。
 local function MakeInstallDamageHook(mainLeftBottomState, printLog)
     return function()
         local gameMapController = global.gameMapController
@@ -2423,10 +2426,12 @@ local function MakeInstallDamageHook(mainLeftBottomState, printLog)
         -- 对应root/68/0：两个参数、18条指令；先安全调用自定义伤害回调，
         -- 再把原始参数原样传给旧处理器并返回其结果。
         local wrappedHandler = function(arg1, arg2)
-            local optionalCallback = mainLeftBottomState.onDamageMsg
-            if type(optionalCallback) == "function" then
-                pcall(optionalCallback, arg1, arg2)
+            -- root/68/0槽1–5先读取并检查onDamageMsg；
+            -- 槽8–9按原始字节码再次从状态表读取该字段，随后槽12交给pcall。
+            if type(mainLeftBottomState.onDamageMsg) == "function" then
+                pcall(mainLeftBottomState.onDamageMsg, arg1, arg2)
             end
+            -- 槽13–16原样转发两个参数，并直接返回原处理器的返回值。
             return originalHandler(arg1, arg2)
         end
 
