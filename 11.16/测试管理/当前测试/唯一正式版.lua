@@ -732,10 +732,16 @@ end
 
 
 -- 11.16 root/52/10：6条物理指令，0个显式参数，1个upvalue。
--- 父级root/52槽617创建此闭包，捕获root/52 H[0]；root槽633创建root/52时，
--- H[0]来自root N[4]。root N[4]在root槽43被root/51闭包覆盖；
--- root/51为PrintLog（与11.2同名函数及本版参数/常量信息吻合）。
--- 因此该闭包先调用PrintLog("清空黑名单")，再调用全局ClearBlacklistItems()。
+-- 父级root/52槽617 Opcode387创建childIndex=10闭包；槽618 Opcode132捕获父H[0]到子H[0]；
+-- 槽619将闭包写入callbackMap字段clearblacklistbut。
+-- root槽633创建root/52时，槽634将root N[4]捕获为root/52 H[0]；
+-- root N[4]由root槽43 Opcode121创建的root/51闭包提供，root槽45将其写入_G.log。
+-- root/51的身份为PrintLog，已由root/74捕获链及此前函数核验交叉确认；
+-- 本版PrintLog名称是该root/51日志回调的可读别名。
+-- root槽573创建root/26到N[86]；root槽578 Opcode347执行Z["ClearBlacklistItems"]=N[86]，
+-- 因而本闭包槽4读取的全局ClearBlacklistItems正是root/26闭包的全局导出入口。
+-- 本闭包先调用H[0]("清空黑名单")，再调用全局ClearBlacklistItems()。
+-- PrintLog普通文本最终是否可见仍受API-005约束；本节只确认回调调用及参数。
 -- make_helper_root_52_10为原型路径合成定位名，不是原始函数符号名。
 local function make_helper_root_52_10()
     PrintLog("清空黑名单")
