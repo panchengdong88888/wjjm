@@ -2977,35 +2977,67 @@ end
 -- 买金、存取仓、巡航及新区定时器清理，并恢复NetworkUtil原始OnLuaMessage回调。
 function ShowHideAllButtons()
     local state = MainLeftBottom.a
+    local mainPanelState = MainLeftBottom.z
     local buttons = MainLeftBottom.b or {}
 
-    -- 先清理旧版已有的奖励/巡航定时器，再清理11.16新增模块定时器。
+    -- 11.16当前适配版把相关句柄分存在a、z及root52ModuleState。
+    -- root/67原型有3项upvalue；其中H[0]来自root slot42创建的独立root52ModuleState。
+    -- 只查a会漏掉当前真正保存在z中的奖励、买金、苹果下图、生肖及巡航任务。
+    local timerOwners = {
+        state,
+        mainPanelState or {},
+        root52ModuleState or {},
+    }
     local timerFields = {
         "rewardTimer", "cruiseTimer", "appleMapTimer", "buygoldTimer",
         "putinTimer", "putoutTimer", "cruiseRunTimer",
         "forgeZodiacTimer", "newzoneTimer", "infoRefreshTimer",
     }
+    local cancelledTimers = {}
     for _, field in ipairs(timerFields) do
-        local timer = state[field] or _G[field]
-        if timer then
-            SL:UnSchedule(timer)
-            state[field] = nil
+        for _, owner in ipairs(timerOwners) do
+            local timer = owner[field]
+            if timer then
+                if not cancelledTimers[timer] then
+                    SL:UnSchedule(timer)
+                    cancelledTimers[timer] = true
+                end
+                owner[field] = nil
+            end
+        end
+
+        -- 兼容原型通过全局表保存的同名句柄；同一句柄只取消一次。
+        local globalTimer = _G[field]
+        if globalTimer then
+            if not cancelledTimers[globalTimer] then
+                SL:UnSchedule(globalTimer)
+                cancelledTimers[globalTimer] = true
+            end
             _G[field] = nil
         end
     end
-    state.infoRefreshStarted = false
 
-    state.forgeZodiac = false
-    state.appleMap = false
-    state.putinStart = false
-    -- root.children[40]的VM布尔常量为false：销毁/收起时隐藏全部功能按钮。
-    for key in pairs(buttons) do GUI:setVisible(buttons[key], false) end
-    if state.hidebut then
-        GUI:setVisible(state.hidebut, false)
-        state.hidebut = nil
+    state.infoRefreshStarted = false
+    for _, owner in ipairs(timerOwners) do
+        owner.forgeZodiac = false
+        owner.appleMap = false
+        owner.putinStart = false
+    end
+    if mainPanelState then
+        mainPanelState.forgeZodiacRunning = false
+        mainPanelState.appleMapRunning = false
     end
 
-    -- 按原版保存位置恢复SL.NetworkUtil.OnLuaMessage。
+    -- root.children[40]的VM布尔常量为false：销毁/收起时隐藏全部功能按钮。
+    for key in pairs(buttons) do GUI:setVisible(buttons[key], false) end
+    for _, owner in ipairs(timerOwners) do
+        if owner.hidebut then
+            GUI:setVisible(owner.hidebut, false)
+            owner.hidebut = nil
+        end
+    end
+
+    -- 按当前安装器保存的位置恢复SL.NetworkUtil.OnLuaMessage。
     local networkUtil = SL and SL.NetworkUtil
     local originalOnLuaMessage = state._origOnLuaMessage
     if networkUtil and originalOnLuaMessage then
