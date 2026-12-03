@@ -5250,22 +5250,23 @@ end
 -- 11.16 root/52/8：模式1“丢全部物品”按钮处理器（49条指令，0显式参数）
 -- ============================================================================
 -- 父级root/52槽650–654创建本闭包，captureCount=4：
--- H[0]=root/52 H[3]独立状态表（当前适配为timerState）；
+-- H[0]=root/52 H[3]独立状态表（当前计时器状态适配为timerState）；
 -- H[1]=root/52 H[0]（PrintLog）；
--- H[2]=root/52 H[1]（MainLeftBottom按钮映射表visibleItems）；
+-- H[2]=root/52 H[1]（MainLeftBottom.z，当前适配为featureState）；
 -- H[3]=root/52 H[7]（Schedule包装函数）。
--- DiuItems为全局函数，不作为闭包捕获；子闭包root/52/8/0只有1项状态表捕获。
--- 当前函数体仍按49条原型的常量/分支信息恢复，未取得该49槽完整物理流；
--- 第3捕获保留原始位置，不据此补造未证实的按钮操作。独立按钮视觉与拾取复位由root/52/15执行。
+-- DiuItems为全局函数，不是原始upvalue；它作为注入参数仅用于适配调用。
+-- 子闭包root/52/8/0只有1项捕获（状态表）；当前函数体仍依据49条原型的
+-- 常量/分支信息恢复，尚未取得该49槽完整物理流。按钮视觉及diuqibut复位
+-- 由独立root/52/15执行，故不在本处理器重复调用syncButtonToggle。
 local function MakeDropMode1ButtonHandler_11_16(
-    timerState, printLog, visibleItems, schedule
+    timerState, featureState, printLog, diuItems, schedule
 )
     return function()
         if timerState.dropTimer and timerState.dropMode == 1 then
             printLog("关闭丢全部物品")
             SL:UnSchedule(timerState.dropTimer)
             timerState.dropTimer = nil
-            timerState.isDiuing = false
+            featureState.isDiuing = false
             return
         end
 
@@ -5276,7 +5277,7 @@ local function MakeDropMode1ButtonHandler_11_16(
 
         timerState.dropMode = 1
         printLog("开启丢全部物品(模式1)")
-        DiuItems(timerState.dropMode)
+        diuItems(timerState.dropMode)
 
         local callback = MakeDropMode1TimerCallback_11_16(timerState)
         timerState.dropTimer = schedule(callback, 1.0)
@@ -6778,7 +6779,7 @@ local function BuildMainLeftBottomCallbackMap_11_16(context)
         timerState, PrintLog, timerState, schedule, visibleItems
     )
     callbackMap.dropallbut = MakeDropMode1ButtonHandler_11_16(
-        timerState, PrintLog, visibleItems, schedule
+        timerState, timerState, PrintLog, DiuItems, schedule
     )
     callbackMap.moneybut = context.resourceWindowHandler
     callbackMap.xiaotuibut = closure_root_52_12
