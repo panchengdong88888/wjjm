@@ -782,11 +782,11 @@ root/2/1的H[0]由父级root/2槽位109的Opcode387闭包创建记录捕获；�
 
 ### 三个目标原型的父级闭包创建点
 
-- `root/50/3`：父级`root/50`物理槽441 Opcode387创建childIndex=3闭包，captureCount=1；槽442 Opcode243将父级寄存器N[7]绑定到子H[0]。子体含GUI.Win_Close方法准备，但调用参数范围与H[0]使用关系尚需复核，暂不写源码。
+- `root/50/3`：父级`root/50`物理槽441 Opcode387创建childIndex=3闭包，槽442 Opcode243将父级N[7]绑定到子H[0]；N[7]是父函数槽13–29创建的GUI:Win_Create窗口对象，槽443随后将闭包注册到取消按钮点击事件。子体参数区间现已按5槽指令闭合为`GUI:Win_Close(H[0])`。
 - `root/52/11`：父级`root/52`槽147 Opcode178创建childIndex=11闭包，captureCount=1；槽148 Opcode132将父级H[2]绑定到子H[0]。子体已恢复为`_G.LuaSendMsg = H[0].LuaSendMsg`，root/52自身H[2]的更外层来源待确认。
 - `root/52/28`：父级`root/52`槽556 Opcode178创建childIndex=28闭包，captureCount=1；槽557 Opcode132将父级H[9]绑定到子H[0]。子体恢复为设置`H[0].GATHER_THRESHOLD=11`、调用全局`InitGatherMonsters()`并返回该函数值；root/52自身H[9]的更外层来源待确认。
 
-上述两个闭包体已写入唯一明文文件，但捕获值在root/52更外层的词法身份未确认，均按部分恢复统计。root/50/3只确认父级捕获寄存器，函数调用参数与捕获用途仍待复核。
+上述两个闭包均已写入唯一明文文件。root/50/3的H[0]窗口对象及取消按钮注册入口现已闭合；另一个闭包的捕获映射仍按其自身状态记录，不在此处扩展结论。
 
 
 ## 2026-11-19 增量：root/65 字符串匹配函数恢复
@@ -2094,3 +2094,17 @@ Lua 5.1手册：`https://www.lua.org/manual/5.1/manual.html#pdf-string.find`。
 - root槽573 Opcode387创建root/26到N[86]；root槽578 Opcode347的原版F()叶为`Z[K[3]]=N[K[2]]`，本槽将`N[86]`导出到全局`ClearBlacklistItems`。因此root/52/10中Opcode105读取的全局目标对应root/26闭包，而不是另一个仅同名的未知函数。
 - **Opcode347**：`Z[K[3]]=N[K[2]]`，把当前局部函数/值写入全局环境指定名称；本轮由root槽578确认具体映射`_G.ClearBlacklistItems=root/26`。
 - root/52/10的完整活动路径为：`clearblacklistbut按钮 → make_helper_root_52_10 → H[0](“清空黑名单”) → ClearBlacklistItems()`。PrintLog普通文本是否最终可见仍按API-005待确认；不影响本节对调用对象和参数的静态核验。
+
+
+## 2026-12-03增量：root/50/3窗口关闭回调父级捕获与注册
+
+- root/50原型为444槽、5参数、5个子原型；其槽441 Opcode387创建childIndex=3、captureCount=1的闭包；槽442 Opcode243捕获父寄存器N[7]到子H[0]；槽443 Opcode123调用此前由槽439准备的GUI.addOnClickEvent方法完成事件注册。
+- root/50父函数槽13–14准备`GUI:Win_Create`，槽15–28准备窗口创建参数，槽29 Opcode209执行窗口创建调用并将返回对象保存到N[7]；槽30对N[7]做真值分支判断。当前唯一正式版的等价局部值就是`inputNumber`中的`window`。
+- 子原型root/50/3共5槽，0显式参数、1项upvalue，完整指令为：
+  - 槽1 Opcode253：读取全局GUI并准备方法调用receiver；
+  - 槽2 Opcode138：读取GUI的`Win_Close`成员；
+  - 槽3 Opcode324：将捕获H[0]写入参数寄存器N[2]；
+  - 槽4 Opcode123：以N[1]..N[2]为参数区间调用准备好的方法，形态为`GUI:Win_Close(H[0])`；
+  - 槽5 Opcode339：函数结束。
+- 唯一正式版的父函数恢复为`inputNumber`：`local window = GUI:Win_Create(...)`；取消按钮事件明确为`GUI:addOnClickEvent(cancelButton, make_helper_root_50_3(window))`。因此H[0]不是GUI类/方法，也不是按钮对象本身，而是当前数字输入窗口实例；该匿名闭包负责取消按钮关闭这个窗口。
+- 原始VM捕获链、事件注册顺序和当前正式版局部变量/控件绑定一致。无需改变任何执行语句；原始匿名闭包符号名仍未知。
