@@ -6812,8 +6812,14 @@ local function BuildMainLeftBottomCallbackMap_11_16(context)
         )
     end
     callbackMap.recyclebut = closure_root_52_21
+    -- 原始root/52/36的H[2]是root/52/28：先写GATHER_THRESHOLD=11，再启动引怪。
+    -- 当前将该捕获对象中的配置字段适配到gatherConfig，保留原始副作用和调用顺序。
     callbackMap.yinguaibut = make_helper_root_52_36({
-        timerState, ShowLocalNoticeByType, InitGatherMonsters
+        timerState,
+        ShowLocalNoticeByType,
+        function()
+            return make_helper_root_52_28(gatherConfig)
+        end,
     })
     callbackMap.clearblacklistbut = make_helper_root_52_10
     callbackMap.storagebut = function()
