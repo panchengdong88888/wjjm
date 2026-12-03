@@ -1527,7 +1527,8 @@ end
 
 -- 11.16 root/75：FindMonsterCandidates。
 -- 以11.2/11.9旧版共同业务主体为底稿；11.16 root/75常量确认保留忽略名单、怪物遍历、距离计算与阈值截取。
--- 11.16子原型root/75/0按原版字节码恢复为a._distance <= b._distance；此处排序比较同步使用相同表达式。
+-- 原始子原型root/75/0：读取双方_distance后执行严格小于比较（Opcode226），true/false分支最终返回比较结果。
+-- 当前正式版将该回调内联为left._distance < right._distance；必须保持严格比较，不能改为<=。
 -- root/20的FindMonsterInCurrViewField调用参数变化不直接套用到本函数；root/75自身常量池含true，且未发现false，故保留旧版此处true,true调用。
 local function FindMonsterCandidates()
     local monsters = SL:FindMonsterInCurrViewField(true, true)
