@@ -2160,10 +2160,14 @@ end
 
 -- 11.16 root/58：TakeItems（99条物理指令、0显式参数、2个upvalue）。
 -- root槽81创建本闭包；槽82捕获root N[2]=MainLeftBottom.z，
--- 槽83捕获root N[5]=ShowLocalNoticeByType。两项与root/2的捕获来源一致。
+-- 槽83捕获root N[5]=ShowLocalNoticeByType。
+-- 在函数声明前固定这两个引用，保持原型闭包创建时捕获的对象身份。
+local takeItemsCapturedState = MainLeftBottom.z
+local takeItemsCapturedNotice = ShowLocalNoticeByType
+
 local function TakeItems()
-    local featureState = MainLeftBottom.z
-    local showLocalNotice = ShowLocalNoticeByType
+    local featureState = takeItemsCapturedState
+    local showLocalNotice = takeItemsCapturedNotice
 
     if featureState.isTaking then
         return
@@ -2209,6 +2213,8 @@ local function TakeItems()
             end
         end
 
+        -- root/58槽90先将isTaking复位，再判断是否显示完成提示。
+        featureState.isTaking = false
         if takenCount > 0 then
             showLocalNotice(
                 "取出物品完成, 共取出 " .. tostring(takenCount) .. " 件"

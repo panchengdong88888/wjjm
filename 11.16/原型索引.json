@@ -5346,7 +5346,7 @@
       "parameter_count": 0,
       "instruction_count": 99,
       "candidate_name": "TakeItems",
-      "identity_status": "高置信候选",
+      "identity_status": "函数身份及父级捕获来源已确认；99/99条物理指令控制流已闭合",
       "constants": [
         "MSG_CS_STORAGE_PICK_OUT_REQUEST",
         false,
@@ -5371,7 +5371,10 @@
         "isTaking",
         "MakeIndex",
         "MsgType"
-      ]
+      ],
+      "recovery_status": "已写入唯一正式版（99/99条物理指令逐槽核验完成）",
+      "business_summary": "检查捕获状态表的isTaking；未在执行时置忙并读取仓库物品。空列表提示后复位并退出；遍历物品，要求Name与MakeIndex存在，trim名称并排除包含“待定”的名称；对通过项显示“取:”提示，按原始参数顺序发送MSG_CS_STORAGE_PICK_OUT_REQUEST，累计发送条数；循环结束先复位isTaking，再在数量大于0时显示完成条数。",
+      "recovery_evidence": "原型来源为11.16/root_优先闭包指令流补充.json（SHA 619354e0358f734e7e412a9545624d271fc019ab），root/58本体99槽、0参数、0子原型、2项捕获。root父级槽81创建childIndex=58；槽82/83分别捕获root N[2]与N[5]。root槽31-41初始化MainLeftBottom.z及isTaking等状态字段；root槽46将root/80提示函数装入N[5]；root槽84以TakeItems字段接入。当前正式版已固定这两个创建时引用。99槽主体对应忙状态检查/设置、GetStorageItemData调用、空仓提示与复位、ipairs遍历、Name/MakeIndex检查、string.trim、过滤表{“待定”}与string.find(...,1,true)、LuaSendMsg消息及参数、条数累计、isTaking复位和有数量时的完成提示。槽90先复位isTaking，槽91依据数量决定是否执行槽93-98完成提示。正式版新增的pcall为异常安全保护层，错误在复位后原样重新抛出；已确保成功路径仍先复位再发完成提示。"
     },
     {
       "preorder_id": 137,
