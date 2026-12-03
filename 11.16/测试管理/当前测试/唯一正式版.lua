@@ -7711,11 +7711,23 @@ end
 -- root/52/23的待接线清单中，不能将这些子流程标成已恢复。
 
 
--- root/52/23槽647–747：金币、元宝和战力文本刷新子流程。
--- 三个文本控件由主界面构建段创建；控件未就绪时只返回读取结果。
+-- root/52/23槽647–747：金币、元宝、战力及在线状态文本刷新子流程。
+-- 四个文本控件由主界面构建段创建；状态检测独立于MoneyProxy读取。
 local function UpdateMainInfoTexts_11_16(
     moduleState, moneyProxy, infoGoldTxt, infoYuanbaoTxt, infoPowerTxt, infoStatusTxt
 )
+    if infoStatusTxt then
+        local isOffline = IsMainPlayerOffline_11_16()
+        GUI:Text_setString(
+            infoStatusTxt,
+            isOffline and "状态:离线" or "状态:在线"
+        )
+        GUI:Text_setTextColor(
+            infoStatusTxt,
+            isOffline and "#ff0000" or "#00ff00"
+        )
+    end
+
     if not moneyProxy then
         moneyProxy = global.Facade:retrieveProxy(global.ProxyTable.MoneyProxy)
     end
@@ -7747,18 +7759,6 @@ local function UpdateMainInfoTexts_11_16(
     if infoPowerTxt then
         GUI:Text_setString(infoPowerTxt, "战力:" .. combatPower)
     end
-    if infoStatusTxt then
-        local isOffline = IsMainPlayerOffline_11_16()
-        GUI:Text_setString(
-            infoStatusTxt,
-            isOffline and "状态:离线" or "状态:在线"
-        )
-        GUI:Text_setTextColor(
-            infoStatusTxt,
-            isOffline and "#ff0000" or "#00ff00"
-        )
-    end
-
     return gold, yuanbao, combatPower
 end
 
@@ -8154,7 +8154,7 @@ MainLeftBottom.a.root52_23Callback = function()
     )
 end
 
--- 纯显示测试专用刷新器：每秒仅读取并更新金币、元宝、战力文本。
+-- 纯显示测试专用刷新器：每秒刷新金币、元宝、战力及在线状态文本。
 -- 不调用ProcessMainLeftBottomMaintenance，避免误启动邮件、苹果商城、剑灵等其他业务。
 MainLeftBottom.startInfoRefresh_11_16 = function()
     local panelState = MainLeftBottom.a
