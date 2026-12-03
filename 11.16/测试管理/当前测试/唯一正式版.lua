@@ -3591,11 +3591,17 @@ local function make_helper_root_59(capturedUpvalues)
     end
 end
 
+local helper_root_33_1
+
 -- ============================================================================
 -- 11.16 root/33：startPutoutAll（56条物理指令，0显式参数，4个捕获值）。
--- 捕获：H0=MainLeftBottom.z；H1=ShowLocalNoticeByType；
--- H2=PrintLog；H3=Schedule。父函数负责取消旧任务、检查AuctionProxy、
--- 初始化下架状态、请求拍卖列表并启动0.1秒轮询。
+-- 原始捕获：H[0]=root slot42创建的独立root52ModuleState；
+-- H[1]=ShowLocalNoticeByType；H[2]=PrintLog；H[3]=Schedule。
+-- 当前活动按钮适配器将H[0]的计时字段统一承载在MainLeftBottom.z；
+-- 该对象身份差异继续按OBS-011记录，不将两个表伪称为同一原始对象。
+-- 原始顺序：清理旧putout/putin任务；取得AuctionProxy；重置putoutSent/putoutTicks；
+-- 显示本地启动公告；创建停止闭包及轮询闭包；立即请求自己的拍卖上架列表；
+-- 最后以0.1秒周期调度轮询并保存句柄。
 -- ============================================================================
 local function startPutoutAll(capturedUpvalues)
     local state = capturedUpvalues[1]
@@ -3621,23 +3627,37 @@ local function startPutoutAll(capturedUpvalues)
 
     state.putoutSent = {}
     state.putoutTicks = 0
-    SL:ShowSystemTips("开始下架拍卖行物品")
+    showLocalNoticeByType("开始下架拍卖行物品")
+
+    local stopPutoutCallback = make_helper_root_33_0({
+        [0] = state,
+        [1] = showLocalNoticeByType,
+    })
 
     local putoutTick = function()
-        helper_root_33_1({ state, state, printLog })
+        helper_root_33_1({
+            state,
+            stopPutoutCallback,
+            printLog,
+        })
     end
+
+    SL:RequestAuctionPutList(1)
     state.putoutTimer = schedule(putoutTick, 0.1)
 end
 
 
 -- ============================================================================
--- 11.16 root/33/1：下架轮询回调（77条物理指令，0显式参数）。
--- 三个捕获值保留为代理：H0/H1为父函数传入的状态引用，
--- H2为PrintLog。按本体字段恢复列表遍历、已发送去重及下架请求。
+-- 11.16 root/33/1：下架轮询回调（77条物理指令，0显式参数，3项捕获）。
+-- 父root/33槽42创建childIndex=1：H[0]=父H[0]状态表；
+-- H[1]=槽39先创建的root/33/0停止闭包；H[2]=父H[2] PrintLog。
+-- 每30 tick刷新自己的上架列表；遍历AuctionProxy._putlist，按MakeIndex去重并请求下架。
+-- 40 tick后列表为空时调用停止闭包提示“下架完成”；达到300 tick仍未完成时
+-- 调用同一停止闭包提示“下架结束”。两个终止分支都由root/33/0统一取消定时器。
 -- ============================================================================
-local function helper_root_33_1(capturedUpvalues)
+helper_root_33_1 = function(capturedUpvalues)
     local state = capturedUpvalues[1]
-    local stateAlias = capturedUpvalues[2]
+    local stopPutoutCallback = capturedUpvalues[2]
     local printLog = capturedUpvalues[3]
 
     state.putoutTicks = (state.putoutTicks or 0) + 1
@@ -3648,7 +3668,7 @@ local function helper_root_33_1(capturedUpvalues)
 
     local auctionProxy = global.Facade:retrieveProxy(global.ProxyTable.AuctionProxy)
     local putList = auctionProxy and auctionProxy._putlist or {}
-    local sent = stateAlias.putoutSent or {}
+    local sent = state.putoutSent or {}
 
     for _, item in ipairs(putList) do
         local makeIndex = item and item.MakeIndex
@@ -3660,13 +3680,12 @@ local function helper_root_33_1(capturedUpvalues)
     end
 
     if state.putoutTicks >= 40 and #putList == 0 then
-        -- Schedule是周期任务；满足完成条件后必须取消自身并清空句柄，避免每0.1秒重复提示。
-        if state.putoutTimer then
-            SL:UnSchedule(state.putoutTimer)
-            state.putoutTimer = nil
-        end
-        SL:ShowSystemTips("下架完成：已无上架物品")
-        SL:ShowSystemTips("下架结束")
+        stopPutoutCallback("下架完成：已无上架物品")
+        return
+    end
+
+    if state.putoutTicks >= 300 then
+        stopPutoutCallback("下架结束")
         return
     end
 end
