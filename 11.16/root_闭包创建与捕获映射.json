@@ -3391,7 +3391,7 @@
     "Opcode243捕获父级局部寄存器N；其他捕获Opcode应按原版F()分派器再判定为父级upvalue。",
     "本文件只记录创建点、子原型身份及捕获寄存器，不把寄存器来源自动命名为业务变量。",
     "2026-11-20补充：从root_654条物理指令流直接补录此前遗漏的Opcode178闭包创建事件。root/50在槽283创建，H[0]=root N[0]；root/15在槽287创建，H[0..4]=root N[40],N[3],N[5],N[4],N[7]；root/52在槽633创建，H[0..18]=root N[4],N[2],N[0],N[3],N[89],N[1],N[67],N[7],N[62],N[8],N[88],N[38],N[39],N[5],N[83],N[82],N[11],N[12],N[9]。这些是父root捕获寄存器的直接证据，不等于已确认变量名或子闭包内部捕获身份。",
-    "2026-11-21续：补录root/52/23闭包创建点与5项捕获。root/52槽155 Opcode387创建childIndex=23，紧随槽156–160捕获H[2]、H[3]、H[0]、H[4]及父局部N[5]；结合root/52创建时的19项捕获表，前三项映射为MainLeftBottom.a、MainLeftBottom、PrintLog；H[4]为root N[89]（待识别），N[5]为SL。只确认捕获顺序，不代表897槽周期逻辑已恢复。",
+    "2026-11-21续：补录root/52/23闭包创建点与5项捕获。root/52槽155 Opcode387创建childIndex=23，紧随槽156–160捕获H[2]、H[3]、H[0]、H[4]及父局部N[5]；结合root/52创建时的19项捕获表，前三项映射为MainLeftBottom.a(H[2])、root slot42创建的独立root52ModuleState(H[3])、PrintLog(H[0])。依据root slot42的Opcode199、A=3执行N[3]={}，root slot633创建root/52时再捕获N[3]，故该upvalue是独立状态表，不是MainLeftBottom。；H[4]为root N[89]（待识别），N[5]为SL。只确认捕获顺序，不代表897槽周期逻辑已恢复。",
     "2026-11-22纠错：Opcode178与Opcode121/387一样也是闭包创建指令。root_654父级指令流共81个直接闭包创建点（Opcode121=33、Opcode178=27、Opcode387=21），此前漏记23个Opcode178事件，现已补齐。events另保留root/52槽155创建root/52/23的1个嵌套事件，因此事件记录总数82，rootDirectClosureCreateCount=81。",
     "Opcode121捕获机制：读取后续K[4]个描述符；描述符Opcode243时从父局部寄存器N[descriptor.C]捕获，否则从父upvalue H[descriptor.C]捕获。root/27槽343的9个描述符均为Opcode243，来源依次N[3],N[47],N[5],N[44],N[42],N[43],N[46],N[4],N[45]。",
     "root寄存器N[42]–N[46]先在槽301–330构造地图候选表，随后被槽332/333/334/335/337创建的root/28、root/61、root/65、root/0、root/59闭包覆盖；root/27捕获时取得的是这些闭包。N[5]先参与_G.log赋值，随后槽46被root/80（ShowLocalNoticeByType）闭包覆盖，因此root/27的H[2]=ShowLocalNoticeByType。"
