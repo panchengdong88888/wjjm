@@ -2076,3 +2076,12 @@ Lua 5.1手册：`https://www.lua.org/manual/5.1/manual.html#pdf-string.find`。
 - **Opcode264**：调用`N[A](N[A+1..B])`并收集调用返回值，从寄存器A开始写入，同时按实际返回数量更新开放寄存器顶端V。root/23槽34调用string.format，取其首个字符串结果供槽35使用。
 - root/23实证融合边界：Opcode9槽1消费槽2、Opcode253槽5消费槽6、Opcode9槽7消费槽8、Opcode330槽13消费槽14、Opcode253槽21消费槽22、Opcode9槽24消费槽25、Opcode163槽30消费槽31、Opcode9槽32消费槽33。所有载荷槽不再独立分派。
 - 本次未发现上述Opcode与既有映射的冲突；新增的是Opcode200/264在本版原始调用链上的明确执行形态。Opcode388仍按解释器每轮末尾统一PC递增规则计算：跳转参数T的下一实际执行槽为T+1。
+
+
+## 2026-12-03增量：root/52/28闭包的Opcode 7/110/123/292核验
+
+- **Opcode 7**：原版F()叶先执行`N[K[2]][K[3]]=K[4]`，随后立即取下一物理槽执行`N[next.A]=Z[next.C]`。因此本闭包槽2 Opcode7写入`H[0].GATHER_THRESHOLD=11)，并融合消费槽3 Opcode105，从全局环境读取`InitGatherMonsters`到N[0]；槽3不可再次独立分派。
+- **Opcode 110**：原版F()叶执行`N[A]=(B~=0)`；若C非0才额外跳过下一物理槽。本闭包槽5 A=0、B=1、C=0，故写入N[0]=true，且不跳过槽6。
+- **Opcode 123**：按A起始的函数寄存器调用，B给定参数区间终点；本闭包槽4 A=0、B=0，故以零参数调用N[0]，即全局`InitGatherMonsters()`。
+- **Opcode 292**：原版F()分派叶执行`return Y(N,K[2],K[3])`；本闭包槽6 A=0、B=0，故返回寄存器区间N[0..0]，即true。槽7 Opcode205位于无条件return之后，不可达。
+- root/52/28的融合边界只有槽2→槽3；7个物理槽均已归属。此前恢复注释“Opcode110写false临时值、Opcode292返回InitGatherMonsters函数值”撤销，正确语义为“写true并返回true”。
