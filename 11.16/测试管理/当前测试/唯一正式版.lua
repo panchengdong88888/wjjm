@@ -178,6 +178,23 @@ local function RegisterMainLeftBottomSessionEvents_11_16()
         end
     )
 
+    -- 官方游戏事件表明确提供断线/重连事件：直接更新状态，不依赖每秒刷新器。
+    bindEvent(
+        LUA_EVENT_DISCONNECT,
+        "MainLeftBottom会话状态-断线",
+        function()
+            SetMainLeftBottomSessionOnline_11_16(false)
+        end
+    )
+
+    bindEvent(
+        LUA_EVENT_RECONNECT,
+        "MainLeftBottom会话状态-重连",
+        function()
+            SetMainLeftBottomSessionOnline_11_16(true)
+        end
+    )
+
     bindEvent(
         LUA_EVENT_NOTICE_SYSYTEM_TIPS,
         "MainLeftBottom会话状态-强制离线提示",
