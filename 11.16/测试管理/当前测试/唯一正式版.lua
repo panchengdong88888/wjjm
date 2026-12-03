@@ -712,7 +712,7 @@ end
 
 -- 11.16 root/50/1：5条物理指令，0个显式参数，2个upvalue。
 -- 父级root/50槽243创建childIndex=1；槽244/245依次捕获N[20]共享模式状态与N[24]颜色同步回调。
--- 字节码中的父级槽242/246确有按钮目标与注册记录，但它们位于槽184无条件跳转所越过的槽185–285内，运行时不可达；本闭包仅保留为原型主体恢复。
+-- 父级槽183 Opcode289检查N[9]=(第五参数~=nil)：为真时跳过槽184，进入185–285创建/注册模式按钮；为假时槽184跳转越过该区段。本闭包仅在第五参数非nil时作为叠加按钮回调注册。
 -- 原始执行：N[0]=true -> H[0]=N[0] -> 读取H[1] -> 无参调用H[1]() -> 结束。
 -- 这里的capturedStateSetter是写回共享upvalue cell的适配器，不是原始局部变量名，也不是布尔值副本。
 local function make_helper_root_50_1(capturedStateSetter, capturedCallback)
@@ -724,7 +724,7 @@ end
 
 -- 11.16 root/50/2：5条物理指令，0个显式参数，2个upvalue。
 -- 父级root/50槽280创建childIndex=2；槽281/282依次捕获同一N[20]共享模式状态与N[24]颜色同步回调。
--- 字节码中的父级槽279/285确有按钮目标与注册记录，但它们位于槽184无条件跳转所越过的槽185–285内，运行时不可达；本闭包仅保留为原型主体恢复。
+-- 父级槽183 Opcode289检查N[9]=(第五参数~=nil)：为真时跳过槽184，进入185–285创建/注册模式按钮；为假时槽184跳转越过该区段。本闭包仅在第五参数非nil时作为单个按钮回调注册。
 -- 原始执行：N[0]=false -> Opcode330写H[0]=false并融合槽3读取H[1] -> 无参调用H[1]() -> 结束。
 -- 与root/50/1分别保留true/false状态写入；两个原型不能合并。
 local function make_helper_root_50_2(capturedStateSetter, capturedCallback)
@@ -6453,7 +6453,7 @@ end
 -- ============================================================
 -- 本版常量确认这是自定义数字输入窗口：460x240；包含价格输入框、可选物品名称输入框、确认/取消按钮及格式提示。
 -- root/50/0为确认校验回调；root/50/3负责关闭窗口。
--- root/50父级槽184 Opcode388无条件跳转到槽286，循环尾递增后从槽287继续，故槽185–285整段不可达；其中单个/叠加模式按钮、root/50/1、root/50/2、root/50/4的创建/注册代码不会运行。
+-- root/50父级槽183 Opcode289检查N[9]=(第五参数~=nil)：第五参数非nil时跳过槽184并进入185–285，创建模式按钮并注册root/50/1、root/50/2；第五参数为nil时执行槽184 Opcode388跳转至槽287，跳过模式按钮分支。
 -- 参数对应调用点：标题、初始价格、确认回调、可选物品名称、是否允许叠加数量。
 local function inputNumber(title, initialPrice, onConfirm, itemName, useStackQuantity)
     local screenW = MainLeftBottom.a.screenW
@@ -6536,15 +6536,59 @@ local function inputNumber(title, initialPrice, onConfirm, itemName, useStackQua
         [2] = needItemName,
         [3] = nameInput,
         [4] = window,
-        [5] = nil,
+        [5] = useStackQuantity ~= nil,
         [6] = useStackQuantity,
         [7] = onConfirm
     }
 
-    -- H[5]=父级N[9]：父级槽183将其置nil，至槽378创建确认回调前没有再写入。
-    -- H[6]=父级N[20]=第五个参数useStackQuantity。子原型槽64先清空N[3]；
-    -- 因H[5]为nil，槽66条件成立为false并执行槽67跳转，越过槽68–72，
-    -- 因此当前原始执行路径的第三个回调实参保持nil；不得把useStackQuantity错接到H[5]。
+    -- H[5]=父级N[9]=(第五参数~=nil)，H[6]=父级N[20]=第五参数原值。
+    -- root/50/0槽64清空N[3]；H[5]为真且H[6]恰为false时，槽69分支令回调第三实参为false；
+    -- 其它情况第三实参保持nil。模式按钮分支也以H[5]作为是否创建/注册的开关。
+    if capturedUpvalues[5] then
+        local modeLabel = GUI:Text_Create(
+            panel, "numInputModeLabel", 24, 35,
+            16, "#ffffff", "上架方式"
+        )
+        local singleButton = GUI:Button_Create(
+            panel, "numInputModeSingle", 125, 18,
+            "res/public/fuzhu_btn.png"
+        )
+        local stackButton = GUI:Button_Create(
+            panel, "numInputModeStack", 220, 18,
+            "res/public/fuzhu_btn.png"
+        )
+        GUI:Button_setTitleText(singleButton, "单个")
+        GUI:Button_setTitleText(stackButton, "叠加")
+        GUI:Button_setTitleFontSize(singleButton, 18)
+        GUI:Button_setTitleFontSize(stackButton, 18)
+        GUI:Button_setTitleFontName(singleButton, "res/public/kaiti2.ttf")
+        GUI:Button_setTitleFontName(stackButton, "res/public/kaiti2.ttf")
+
+        -- root/50/4：父级槽206创建，槽207–209捕获N[22]/N[20]/N[23]，
+        -- 分别对应stackButton、共享模式状态和singleButton；此处内联复现其23槽颜色同步逻辑。
+        local function refreshModeColor()
+            local stackMode = capturedUpvalues[6]
+            GUI:Button_setTitleColor(
+                singleButton,
+                stackMode and "#ffffff" or "#00ff00"
+            )
+            GUI:Button_setTitleColor(
+                stackButton,
+                stackMode and "#00ff00" or "#ffffff"
+            )
+        end
+
+        -- root/50/2绑定singleButton并将共享状态写false；root/50/1绑定stackButton并写true。
+        GUI:addOnClickEvent(singleButton, function()
+            capturedUpvalues[6] = false
+            refreshModeColor()
+        end)
+        GUI:addOnClickEvent(stackButton, function()
+            capturedUpvalues[6] = true
+            refreshModeColor()
+        end)
+        refreshModeColor()
+    end
     local confirmButton = GUI:Button_Create(
         panel, "numInputOk", 285, -30,
         "res/public/fuzhu_btn.png"
