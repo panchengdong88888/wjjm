@@ -4565,7 +4565,39 @@
       "instruction_stream_exported": true,
       "instruction_stream_export_status": "完整物理指令流已重新提取；控制流待恢复",
       "instruction_stream_file": "11.16/root_未恢复七项完整物理指令提取_2026-11-21.json",
-      "instruction_stream_exported_at": "2026-11-21"
+      "instruction_stream_exported_at": "2026-11-21",
+      "partial_verified_links": [
+        {
+          "relation": "power_refresh_callback_capture",
+          "parent": "root/52",
+          "child_path": "root/52/23",
+          "create_slot": 155,
+          "create_opcode": 387,
+          "child_index": 23,
+          "capture_count": 5,
+          "capture_descriptors": [
+            156,
+            157,
+            158,
+            159,
+            160
+          ],
+          "captured_child_upvalue": 4,
+          "capture_slot": 160,
+          "capture_opcode": 243,
+          "parent_register": 5,
+          "source_identity": "root/52/35闭包（父root/52槽151创建）",
+          "schedule_slot": 162,
+          "schedule_opcode": 123,
+          "schedule_api": "SL:ScheduleOnce",
+          "delay_seconds": 1,
+          "original_call_slots": [
+            704,
+            705
+          ],
+          "verified_scope": "仅闭合root/52/35在周期回调中的捕获和调用点；root/52/23其余897槽仍未完成核验"
+        }
+      ]
     },
     {
       "preorder_id": 113,
@@ -4960,8 +4992,8 @@
       "child_count": 1,
       "parameter_count": 0,
       "instruction_count": 37,
-      "candidate_name": null,
-      "identity_status": "待识别",
+      "candidate_name": "make_helper_root_52_35（语义定位名：NPC点击战力刷新请求）",
+      "identity_status": "匿名NPC点击/战力刷新请求闭包；37槽主体、H[0]父级捕获及3秒复位链已核验，原始符号名未知",
       "constants": [
         "tostring",
         "string",
@@ -4980,7 +5012,76 @@
         "ScheduleOnce",
         "powerRefreshing",
         "SL"
-      ]
+      ],
+      "instruction_stream_exported": true,
+      "instruction_stream_export_status": "37个原始物理槽及3槽子原型已从原版载荷完整提取；Base36/LZW与XOR 0x17解码142522字节全部消费",
+      "instruction_stream_file": "11.16/root52_35原始物理指令提取_2026-11-27.json",
+      "recovery_status": "已写入唯一正式版（37/37槽；父级捕获、消息参数、子闭包及延迟复位均已核验）",
+      "business_summary": "读取USER_ID；缺失时结束。将USER_ID转字符串后格式化NPC点击请求JSON（index=15），把H[0].powerRefreshing设true，调用LuaSendMsg(global.MsgType.MSG_CS_NPC_CLICK,0,0,0,0,requestText,string.len(requestText))；随后SL:ScheduleOnce(root/52/35/0,3)，由共享H[0]在3秒后复位powerRefreshing=false。",
+      "parent_closure": {
+        "parent": "root/52",
+        "create_slot": 151,
+        "create_opcode": 178,
+        "child_index": 35,
+        "capture_count": 1,
+        "captures": [
+          {
+            "slot": 152,
+            "opcode": 132,
+            "parent_upvalue": 3,
+            "child_upvalue": 0,
+            "identity": "父root/52 H[3]；来源为root slot42 Opcode199重置后创建的独立root52ModuleState表（非MainLeftBottom.z）"
+          }
+        ],
+        "nested_reset_closure": {
+          "child_path": "root/52/35/0",
+          "create_slot": 33,
+          "create_opcode": 178,
+          "child_index": 0,
+          "capture_count": 1,
+          "capture_slot": 34,
+          "capture_opcode": 132,
+          "parent_upvalue": 0,
+          "child_upvalue": 0,
+          "identity": "复用root/52/35的同一H[0]状态表"
+        }
+      },
+      "execution_link": {
+        "original_periodic_parent": "root/52/23",
+        "root52_creation_slot": 155,
+        "root52_creation_opcode": 387,
+        "child_index": 23,
+        "capture_count": 5,
+        "capture_slots": [
+          156,
+          157,
+          158,
+          159,
+          160
+        ],
+        "captured_request_callback": {
+          "slot": 160,
+          "opcode": 243,
+          "parent_register": 5,
+          "child_upvalue": 4,
+          "identity": "root/52/35在root/52槽151创建并存入N[5]的闭包"
+        },
+        "schedule_call_slot": 162,
+        "schedule_api": "SL:ScheduleOnce(callback, time)",
+        "schedule_delay_seconds": 1,
+        "child_call_slots": [
+          704,
+          705
+        ],
+        "child_call_behavior": "root/52/23在战力刷新分支读取H[4]并无参调用；周期分支其余控制流未在本节展开",
+        "active_test_variant": "当前唯一正式版纯显示测试路径在初始化阶段显式执行一次请求函数，未接入root/52/23完整897槽周期回调；保留该已采用的单次请求策略"
+      },
+      "reconstruction": {
+        "status": "verified_37_slots_parent_capture_message_arguments_and_nested_timer_reset",
+        "description": "37槽完整闭合：SL:GetMetaValue('USER_ID')；nil则结束；string.format构造{\"UserID\":\"...\",\"index\":15}；写捕获H[0].powerRefreshing=true；调用LuaSendMsg，参数依次为MsgType.MSG_CS_NPC_CLICK、四个0、请求文本、文本长度；安排3秒单次复位闭包。子闭包H[0]继承父闭包同一状态表，写powerRefreshing=false。",
+        "confidence": "original_37_slot_stream_nested_3_slot_closure_parent_capture_descriptors_root52_h3_identity_and_schedule_once_doc_verified",
+        "unresolved": "LuaSendMsg与global.MsgType.MSG_CS_NPC_CLICK未在当前3.40.x公开文档找到方法/枚举签名，调用参数以原始VM指令为准；匿名原始局部函数符号名未知；未执行Lua/APK/游戏测试"
+      }
     },
     {
       "preorder_id": 128,
@@ -4992,11 +5093,34 @@
       "parameter_count": 0,
       "instruction_count": 3,
       "candidate_name": "closure_root_52_35_0",
-      "identity_status": "匿名闭包（行为已恢复）",
+      "identity_status": "匿名3秒延迟复位闭包；3/3槽及H[0]捕获来源已核验",
       "constants": [
         "powerRefreshing",
         false
-      ]
+      ],
+      "recovery_note": "3槽完整：Opcode88读取H[0]，融合Opcode114将H[0].powerRefreshing=false；H[0]由root/52/35槽34 Opcode132从父H[0]捕获，与发送请求时写true的同一状态表对象一致。",
+      "parent_closure": {
+        "parent": "root/52/35",
+        "create_slot": 33,
+        "create_opcode": 178,
+        "child_index": 0,
+        "capture_count": 1,
+        "captures": [
+          {
+            "slot": 34,
+            "opcode": 132,
+            "parent_upvalue": 0,
+            "child_upvalue": 0,
+            "identity": "父root/52/35 H[0]，即root/52 H[3]映射的root52ModuleState状态表"
+          }
+        ]
+      },
+      "reconstruction": {
+        "status": "verified_3_slots_parent_capture_and_same_state_reset",
+        "description": "3/3槽：读取捕获H[0]，融合写入H[0].powerRefreshing=false，函数结束；父函数在发送请求后通过SL:ScheduleOnce安排3秒延迟调用。",
+        "confidence": "original_3_slot_stream_opcode_88_114_fusion_and_parent_capture_descriptor_verified",
+        "unresolved": "原始匿名符号名未知；未执行Lua/APK/游戏测试"
+      }
     },
     {
       "preorder_id": 129,
