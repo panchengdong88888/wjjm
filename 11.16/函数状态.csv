@@ -59,7 +59,7 @@
 # 2026-11-21：root/25启停入口新增BindCruiseRunButtonFromCaptures_11_16，按13项捕获顺序将MainLeftBottom.z计时器状态、PrintLog及root/25/0子闭包捕获[3..13]直接接线；共享门控默认同步父/子捕获数组，允许外部真实setter覆盖。root/25/0仍为部分恢复，未执行Lua/APK验证。,,,,,,,,,,,,,,
 ,,,,,,,,,,,,,,
 # 2026-11-21即时校正：root/25启停按钮“开启见人跑”提示绑定H[1]=ShowLocalNoticeByType；H[5]=PrintLog仅作为root/25/0捕获值继续传递，避免按钮提示误用日志包装器。,,,,,,,,,,,,,,
-46,root/50/3,root/50,2,make_helper_root_50_3（合成定位名）,闭包体已恢复；父级捕获变量身份待确认,0,2,0,5,已写入唯一明文（5槽闭包体完整；捕获值语义为Win_Close参数，父级N[7]原名待确认）,GUI | Win_Close,MainLeftBottom_11.16_明文.lua：make_helper_root_50_3,root/50槽441创建闭包，槽442捕获N[7]至H[0]；GUI:Win_Close(H[0])；父级变量名未确认,2026-11-21
+46,root/50/3,root/50,2,make_helper_root_50_3（合成定位名）,5槽执行体与唯一捕获值/活动注册入口已确认,0,2,0,5,已写入唯一正式版（5/5槽逐槽静态核验；H[0]=GUI:Win_Create返回的window；取消按钮点击回调）,GUI | Win_Close | Win_Create | addOnClickEvent,11.16/测试管理/当前测试/唯一正式版.lua：make_helper_root_50_3,"root/50槽441创建childIndex=3、槽442捕获N[7]至H[0]；父N[7]为GUI:Win_Create返回窗口；槽443注册为cancelButton点击回调；当前正式版inputNumber中的window/cancelButton接线一致；匿名原始符号名未知",2026-12-03
 47,root/52/4,root/52,2,closure_root_52_4（合成定位名）,行为已恢复,0,1,0,3,已写入唯一明文（本版3槽指令级完整恢复）,Builtsetting,MainLeftBottom_11.16_明文.lua：closure_root_52_4,无捕获；父级root/52槽559创建childIndex=4；原始符号名未确认,2026-11-21
 48,root/52/11,root/52,2,make_helper_root_52_11（合成定位名）,行为与捕获变量身份已确认；匿名闭包原始符号名未恢复,0,2,0,5,已写入唯一明文（本版指令级完整恢复）,_G | LuaSendMsg,MainLeftBottom_11.16_明文.lua：make_helper_root_52_11,H[0]=MainLeftBottom.a；行为为_G.LuaSendMsg=MainLeftBottom.a.LuaSendMsg,2026-11-21
 49,root/52/12,root/52,2,closure_root_52_12（合成定位名）,行为已恢复,0,3,0,5,已写入唯一明文（本版5槽指令级完整恢复）,global | gameWorldController | OnGameLeaveWorld,MainLeftBottom_11.16_明文.lua：closure_root_52_12,无捕获；原始符号名未确认；宿主方法按本版调用点保留,2026-11-21
