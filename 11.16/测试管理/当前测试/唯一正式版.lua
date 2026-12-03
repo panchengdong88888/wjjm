@@ -92,12 +92,38 @@ function GetMainPlayerID()
     return global.gamePlayerController:GetMainPlayerID()
 end
 
--- 本机登录会话状态不能用ACTOR_IS_OFFLINE判断：
--- 该元变量只描述actor是否为“离线状态玩家”，并不等于客户端是否被服务器踢下线。
--- 这里改用游戏世界生命周期事件，并检查系统提示弹窗中的强制离线/异地登录文字。
-local function SetMainLeftBottomSessionOnline_11_16(isOnline)
-    MainLeftBottom.sessionOnline = (isOnline == true)
+-- 本机登录会话：事件注册同时在模块加载阶段和主界面就绪阶段执行。
+-- 断线/重连事件应尽早挂接，避免等待MainProperty期间错过状态变化。
+MainLeftBottom.sessionOnline = nil
+MainLeftBottom.sessionEventDebug = {
+    registrations = {},
+    hits = {},
+    lastEvent = "module_loading",
+    lastState = "unknown",
+}
 
+local function MainLeftBottomSessionLog_11_16(message)
+    local logger = rootEnvironment and rootEnvironment.PrintLog
+    if type(logger) == "function" then
+        local ok = pcall(logger, message)
+        if ok then
+            return
+        end
+    end
+    if SL and type(SL.Print) == "function" then
+        pcall(function()
+            SL:Print(message)
+        end)
+    end
+end
+
+local function SetMainLeftBottomSessionOnline_11_16(isOnline, source)
+    MainLeftBottom.sessionOnline = (isOnline == true)
+    local debugState = MainLeftBottom.sessionEventDebug
+    if debugState then
+        debugState.lastEvent = tostring(source or "unknown")
+        debugState.lastState = MainLeftBottom.sessionOnline and "online" or "offline"
+    end
     local infoStatusTxt = MainLeftBottom.a and MainLeftBottom.a.infoStatusTxt
     if infoStatusTxt then
         GUI:Text_setString(
@@ -111,8 +137,8 @@ local function SetMainLeftBottomSessionOnline_11_16(isOnline)
     end
 end
 
--- 系统提示事件的payload文档只说明为table，未给出固定字段名；
--- 因此递归检查有限层级中的字符串字段和值，只匹配明确的踢下线提示关键词。
+-- 系统提示事件payload文档只说明为table，未给出固定字段名；
+-- 有限递归检查字符串字段和值，只匹配明确的强制离线/异地登录关键词。
 local function ContainsForcedOfflineNotice_11_16(value, depth, visited)
     local valueType = type(value)
     if valueType == "string" then
@@ -122,17 +148,14 @@ local function ContainsForcedOfflineNotice_11_16(value, depth, visited)
             or string.find(textValue, "其他位置登录", 1, true) ~= nil
             or string.find(textValue, "异地登录", 1, true) ~= nil
     end
-
     if valueType ~= "table" or depth >= 5 then
         return false
     end
-
     visited = visited or {}
     if visited[value] then
         return false
     end
     visited[value] = true
-
     for key, item in pairs(value) do
         if ContainsForcedOfflineNotice_11_16(key, depth + 1, visited)
             or ContainsForcedOfflineNotice_11_16(item, depth + 1, visited)
@@ -140,73 +163,85 @@ local function ContainsForcedOfflineNotice_11_16(value, depth, visited)
             return true
         end
     end
-
     return false
 end
 
 local function RegisterMainLeftBottomSessionEvents_11_16()
-    -- doInit_PlainButtons构建的是已经进入游戏世界的主界面，因此初始状态为在线。
-    SetMainLeftBottomSessionOnline_11_16(true)
+    local debugState = MainLeftBottom.sessionEventDebug
+    if not debugState then
+        debugState = { registrations = {}, hits = {} }
+        MainLeftBottom.sessionEventDebug = debugState
+    end
+    debugState.registrations = debugState.registrations or {}
+    debugState.hits = debugState.hits or {}
 
-    local function bindEvent(eventID, eventTag, eventCallback)
+    local function bindEvent(name, eventID, eventTag, eventCallback)
         if eventID == nil then
-            return
+            debugState.registrations[name] = "missing_event_id"
+            MainLeftBottomSessionLog_11_16("[会话状态] 事件ID未定义: " .. name)
+            return false
+        end
+        if debugState.registrations[name] == true then
+            return true
         end
 
-        -- 重复初始化时先注销同名监听，防止事件回调重复累积。
+        -- 模块热重载时清理同名旧监听；失败不阻止重新注册。
         pcall(function()
             SL:UnRegisterLUAEvent(eventID, eventTag)
         end)
-        pcall(function()
+        local ok, err = pcall(function()
             SL:RegisterLUAEvent(eventID, eventTag, eventCallback)
         end)
+        debugState.registrations[name] = (ok == true)
+        if ok then
+            MainLeftBottomSessionLog_11_16(
+                "[会话状态] 注册成功: " .. name .. " id=" .. tostring(eventID)
+            )
+        else
+            MainLeftBottomSessionLog_11_16(
+                "[会话状态] 注册失败: " .. name .. " id=" ..
+                tostring(eventID) .. " error=" .. tostring(err)
+            )
+        end
+        return ok
     end
 
-    bindEvent(
-        LUA_EVENT_ENTER_WORLD,
-        "MainLeftBottom会话状态-进入游戏世界",
-        function()
-            SetMainLeftBottomSessionOnline_11_16(true)
+    local function stateCallback(name, isOnline)
+        return function()
+            debugState.hits[name] = (debugState.hits[name] or 0) + 1
+            if debugState.hits[name] == 1 then
+                MainLeftBottomSessionLog_11_16(
+                    "[会话状态] 首次收到事件: " .. name
+                )
+            end
+            SetMainLeftBottomSessionOnline_11_16(isOnline, name)
         end
-    )
+    end
 
-    bindEvent(
-        LUA_EVENT_LEAVE_WORLD,
-        "MainLeftBottom会话状态-离开游戏世界",
-        function()
-            SetMainLeftBottomSessionOnline_11_16(false)
-        end
-    )
-
-    -- 官方游戏事件表明确提供断线/重连事件：直接更新状态，不依赖每秒刷新器。
-    bindEvent(
-        LUA_EVENT_DISCONNECT,
-        "MainLeftBottom会话状态-断线",
-        function()
-            SetMainLeftBottomSessionOnline_11_16(false)
-        end
-    )
-
-    bindEvent(
-        LUA_EVENT_RECONNECT,
-        "MainLeftBottom会话状态-重连",
-        function()
-            SetMainLeftBottomSessionOnline_11_16(true)
-        end
-    )
-
-    bindEvent(
-        LUA_EVENT_NOTICE_SYSYTEM_TIPS,
-        "MainLeftBottom会话状态-强制离线提示",
-        function(...)
+    bindEvent("ENTER_WORLD", LUA_EVENT_ENTER_WORLD,
+        "MainLeftBottom会话状态-进入游戏世界", stateCallback("ENTER_WORLD", true))
+    bindEvent("LEAVE_WORLD", LUA_EVENT_LEAVE_WORLD,
+        "MainLeftBottom会话状态-离开游戏世界", stateCallback("LEAVE_WORLD", false))
+    bindEvent("DISCONNECT", LUA_EVENT_DISCONNECT,
+        "MainLeftBottom会话状态-断线", stateCallback("DISCONNECT", false))
+    bindEvent("RECONNECT", LUA_EVENT_RECONNECT,
+        "MainLeftBottom会话状态-重连", stateCallback("RECONNECT", true))
+    bindEvent("NOTICE_SYSYTEM_TIPS", LUA_EVENT_NOTICE_SYSYTEM_TIPS,
+        "MainLeftBottom会话状态-强制离线提示", function(...)
+            debugState.hits.NOTICE_SYSYTEM_TIPS =
+                (debugState.hits.NOTICE_SYSYTEM_TIPS or 0) + 1
             for index = 1, select("#", ...) do
                 if ContainsForcedOfflineNotice_11_16(select(index, ...), 0, {}) then
-                    SetMainLeftBottomSessionOnline_11_16(false)
+                    MainLeftBottomSessionLog_11_16(
+                        "[会话状态] 系统提示包含强制离线关键词"
+                    )
+                    SetMainLeftBottomSessionOnline_11_16(
+                        false, "NOTICE_SYSYTEM_TIPS"
+                    )
                     return
                 end
             end
-        end
-    )
+        end)
 end
 
 -- 11.16 root/39：1个常量，7条指令。该函数名为IsDie，
@@ -7127,8 +7162,9 @@ local function CreateStandaloneButton(uiParent, key, title, x)
 end
 
 local function doInit_PlainButtons()
-    -- 先注册本机登录会话状态事件；后续状态行只读取同一事件标记。
+    -- 主界面属性已就绪：补注册模块加载时尚未定义的事件ID，并确立当前已进入游戏世界。
     RegisterMainLeftBottomSessionEvents_11_16()
+    SetMainLeftBottomSessionOnline_11_16(true, "MAIN_PROPERTY_READY")
 
     -- G5：只单独执行正式初始化中的PrintLog调用，不加入配置构建、时间读取或快照赋值。
     local printLog = PrintLog
@@ -8294,6 +8330,10 @@ MainLeftBottom.startInfoRefresh_11_16 = function()
     panelState.infoRefreshStarted = false
     return false
 end
+
+-- 模块加载阶段先注册断线/重连事件，确保AccountIDValidation等待主界面期间也能收到事件。
+-- 若此时事件ID常量尚未定义，doInit_PlainButtons在MainProperty就绪后会再次补注册。
+RegisterMainLeftBottomSessionEvents_11_16()
 
 -- 启动兼容层：原始root仅注册main字段；部分宿主加载器只执行chunk并接收return值，
 -- 不会自动调用返回表的main。此处主动启动，并由_mainStarted防止宿主再次调用时重复启动。
