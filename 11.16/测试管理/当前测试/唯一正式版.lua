@@ -4026,19 +4026,24 @@ local function make_helper_root_52_32(capturedUpvalues)
     end
 end
 
--- 11.16 root/52/35：NPC点击/战力刷新请求（37条物理指令，0参数，1个子原型）。
--- 指令流确认：先读取SL:GetMetaValue("USER_ID")；USER_ID缺失时提前返回。
--- 随后把USER_ID转为字符串，填入{"UserID":"%s","index":15"}请求文本。
--- 将powerRefreshing置为true，读取global.MsgType.MSG_CS_NPC_CLICK，
--- 并以请求文本及其长度组装LuaSendMsg调用参数。
--- 末段通过SL:ScheduleOnce安排3秒后的复位闭包。
--- 子闭包root/52/35/0只执行H[0].powerRefreshing=false；
--- H[0]来自父函数的外层捕获，暂以capturedPowerState保留，不猜测其词法变量名。
--- 本函数的网络消息前置参数及ScheduleOnce的参数顺序仍按寄存器代理保留待定；
--- 不把未闭合的调用参数臆写成确定的公开接口签名。
-local make_helper_root_52_35_0
+-- 11.16 root/52/35/0：3条物理指令，0个显式参数、1项upvalue。
+-- Opcode 88读取H[0]，融合Opcode 114写入H[0].powerRefreshing=false。
+-- 用工厂参数显式承接该捕获对象；定时回调只写回创建时捕获的同一张状态表。
+local function make_helper_root_52_35_0(capturedPowerState)
+    return function()
+        capturedPowerState.powerRefreshing = false
+    end
+end
 
-local function make_helper_root_52_35()
+-- 11.16 root/52/35：NPC点击消息/战力刷新请求（37条物理指令，0参数，1项upvalue）。
+-- root/52槽151创建本闭包，槽152以Opcode 132将父H[3]捕获为本函数H[0]；
+-- 父root/52 H[3]来自root slot42重置后的独立root52ModuleState表。
+-- 子闭包root/52/35/0在本函数槽33创建，槽34以Opcode 132继续捕获同一个H[0]。
+-- 原始root/52槽155–162将root/52/23作为1秒单次回调调度；其H[4]捕获本函数，
+-- root/52/23槽704–705在战力刷新条件满足时调用H[4]()。
+-- 当前纯显示测试版仍按既有测试策略在初始化阶段主动发起一次请求，不恢复整段897槽周期业务；
+-- 请求和复位均使用传入的捕获对象，不依赖外层状态变量的后续引用。
+local function make_helper_root_52_35(capturedPowerState)
     local userId = SL:GetMetaValue("USER_ID")
     if not userId then
         return
@@ -4049,33 +4054,23 @@ local function make_helper_root_52_35()
         tostring(userId)
     )
 
-    -- 开启与3秒后关闭必须写入同一个捕获状态对象。
-    -- 子闭包root/52/35/0明确对H[0].powerRefreshing写false，
-    -- 因此这里也通过同一H[0]对象写true，避免SL全局表与捕获表分离。
-    -- root/52/35原型为0个显式参数、1个upvalue；
-    -- H[0]对应root slot42创建的独立moduleState表。
-    local powerState = root52ModuleState
+    -- H[0]是父级root/52/35捕获的root52ModuleState；发送前写true。
+    local powerState = capturedPowerState
     if not powerState then
         return
     end
     powerState.powerRefreshing = true
 
-    -- VM已确认消息类型为global.MsgType.MSG_CS_NPC_CLICK；
-    -- 原版调用参数为消息类型、四个固定零值、请求文本及文本长度。
+    -- 原始槽17的Opcode 49融合消费槽18/19（及槽20字段载荷）准备global.LuaSendMsg
+    -- 与global.MsgType.MSG_CS_NPC_CLICK；其余物理槽闭合出4个零值、请求文本及文本长度。
+    -- LuaSendMsg/MsgType枚举没有在当前3.40.x公开文档中找到签名，故参数顺序按VM寄存器流记录。
     local messageType = global.MsgType.MSG_CS_NPC_CLICK
     local requestLength = string.len(requestText)
     LuaSendMsg(messageType, 0, 0, 0, 0, requestText, requestLength)
 
-    -- 3秒后清除刷新状态；闭包捕获的外层状态对象按H[0]传入。
-    SL:ScheduleOnce(function()
-        make_helper_root_52_35_0()
-    end, 3)
-end
-
--- 11.16 root/52/35/0：3条物理指令，0个显式参数、1个upvalue。
--- H[0]与父级root/52/35的H[0]指向同一个root slot42 moduleState表。
-make_helper_root_52_35_0 = function()
-    root52ModuleState.powerRefreshing = false
+    -- 原始槽31–36闭合为SL:ScheduleOnce(复位闭包, 3)。
+    -- 复位闭包H[0]与本函数H[0]是同一个状态表引用。
+    SL:ScheduleOnce(make_helper_root_52_35_0(powerState), 3)
 end
 
 
@@ -7408,7 +7403,7 @@ local function doInit_PlainButtons()
 
     -- 恢复已实机验证通过的配置：先安装包装器，再只发送一次战力请求。
     InstallCombatPowerMessageHook_11_16()
-    pcall(make_helper_root_52_35)
+    pcall(make_helper_root_52_35, root52ModuleState)
     if type(MainLeftBottom.startInfoRefresh_11_16) == "function" then
         MainLeftBottom.startInfoRefresh_11_16()
     end
