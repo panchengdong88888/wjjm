@@ -1920,3 +1920,12 @@ end
 - 结合槽17/19 Opcode388的跳转、槽20 Opcode59与槽21 Opcode110的布尔赋值及跳过规则，root/73的真实返回条件闭合为`secondsOfDay >= 72000 and secondsOfDay < 79200`。
 - 因此历史root/73记录中“Opcode55融合链尚未闭合”的阻塞结论已由本次原始解释器分派器复核解决；不得再把Opcode55误判成长融合指令。
 
+
+
+## 2026-12-03：root/29 复位闭包融合边界确认
+
+- 原始11.16 VM的F()分派叶（源文件SHA `ceadad470b2f73e82e8ff90d0d6417816058adaa`）确认，root/29的slot1 Opcode89先执行 `N[A]={}`，随后融合消费紧接的6条物理槽：依次执行upvalue写入、立即值装载、upvalue写入、立即值装载、upvalue写入、upvalue读取。root/29中对应slot1–7：创建空表并写入H[0]，两次装入0并分别写入H[1]/H[2]，最后将H[3]读入临时寄存器。
+- Opcode150分派叶先将立即值写入寄存器，随后融合消费后续7条物理槽：写upvalue、按寄存器区间置nil、再写upvalue、装入立即值、写upvalue、读upvalue、装入立即值。root/29对应slot11–18：H[5]=0、清空临时寄存器、H[6]=nil、H[7]=""、读取H[8]、装入"数据已重置"。
+- 这两段融合各自消费的槽位不能再独立执行；外层VM循环的统一PC递增使下一独立执行槽分别为slot8和slot19。
+- 本原型其余独立槽位：slot8无参调用H[3]；slot9装false且不跳过下一槽；slot10将false写入H[4]；slot19调用H[8]("数据已重置")；slot20结束函数。
+- 以上是解释器分派叶的一般执行序列及root/29具体落点；不要把Opcode89/150融合消费的载荷槽重复解释为独立Opcode调用。
