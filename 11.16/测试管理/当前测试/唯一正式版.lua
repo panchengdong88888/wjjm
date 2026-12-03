@@ -2197,7 +2197,7 @@ end
 
 -- 11.16 root/73：本版23条物理指令、0参数、0捕获；按本版指令流独立恢复。
 -- 先取当前日期表，再计算当天秒数；有效时间窗口为20:00（含）至22:00（不含）。
--- 原型真实导出名称尚未从缺失的root父级654条指令流中确认，故保留合成定位名。
+-- root父级槽342创建本闭包并写入N[47]；槽343创建root/27，槽345将N[47]捕获为root/27的H[1]。root/27按isSiegeTime()调用该依赖；原始局部符号名仍未恢复，故保留helper_root_73合成定位名。
 local function helper_root_73()
     local dateTable = os.date("*t")
     if not dateTable then
