@@ -2883,7 +2883,7 @@
       "parameter_count": 0,
       "instruction_count": 26,
       "candidate_name": "checkGold",
-      "identity_status": "高置信候选（root/10引用checkGold；本原型查询金币数量）",
+      "identity_status": "函数身份已确认：root/48无捕获金币查询闭包；root/79通过H[1]捕获并调用其返回金币数量",
       "constants": [
         "MoneyProxy",
         "GetMoneyCountById",
@@ -2894,7 +2894,10 @@
         "金币",
         "Facade",
         "retrieveProxy"
-      ]
+      ],
+      "business_summary": "通过global.Facade:retrieveProxy(global.ProxyTable.MoneyProxy)取得MoneyProxy；查询“金币”的货币ID，再按ID读取当前数量。Proxy、货币ID或数量为nil/false时返回0，否则返回查询数量。",
+      "recovery_status": "已写入唯一正式版并完成26/26槽逐槽静态核验；0个显式参数、0项捕获；root槽378创建至N[54]，root/79槽386捕获N[54]为H[1]，并在checkGold状态调用；Proxy、货币ID和数量的三个默认返回分支全部闭合。",
+      "recovery_note": "本闭包无upvalue，父级创建点root槽378 Opcode387 captureCount=0；root/79槽386创建时槽388将N[54]捕获为H[1]，root/79槽14–15读取并调用H[1]()。当前正式版通过state.checkGold适配该调用。"
     },
     {
       "preorder_id": 71,

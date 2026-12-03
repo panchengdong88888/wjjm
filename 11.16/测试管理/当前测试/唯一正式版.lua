@@ -2224,8 +2224,11 @@ end
 
 
 -- 11.16 root/48：checkGold（26条物理指令、0参数、0个upvalue）。
--- 通过Facade取得MoneyProxy，依次查询“金币”货币ID与当前数量；
--- Proxy、货币ID或数量为空时按本版分支返回0。
+-- root槽378创建本闭包到N[54]，无捕获；root/79创建点槽386的H[1]来自同一N[54]，
+-- root/79槽14读取H[1]、槽15无参调用，结果用于“金币数量 < 2500000”判断。
+-- 当前适配层由startForgeZodiac将本函数写入state.checkGold，forgeZodiac在checkGold状态调用。
+-- 函数体：取得Facade的MoneyProxy，查询“金币”货币ID与数量；
+-- Proxy、货币ID或数量为nil/false时均返回0；其它数量原样返回。
 local function checkGold()
     local moneyProxy = global.Facade:retrieveProxy(global.ProxyTable.MoneyProxy)
     if not moneyProxy then
