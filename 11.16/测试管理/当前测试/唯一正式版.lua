@@ -4825,12 +4825,14 @@ end
 -- ============================================================================
 -- 11.16 root/52/26/0：500W自动购买金条周期回调（77条指令，0显式参数，4项捕获）
 -- ============================================================================
--- 与root/52/3/0同一购买流程；本版独立使用buygoldTimer及5000000金币阈值。
+-- 原始4项捕获顺序：H[0]=BuyStoreItem；H[1]=PrintLog；H[2]=timerState；H[3]=ShowLocalNoticeByType。
+-- H[3]在77槽函数体中未读取；成功购买分支按原始H[1]调用PrintLog，不能替换为ShowLocalNoticeByType。
+-- 当前按钮适配层沿用共享timerState；原始root52ModuleState与MainLeftBottom.z的承载差异仍记为OBS-011。
 local function MakeBuyGold500WTimerCallback_11_16(
     buyStoreItem,
-    showLocalNotice,
+    printLog,
     timerState,
-    unusedCapturedFunction
+    unusedShowLocalNotice
 )
     return function()
         local moneyProxy = global.Facade:retrieveProxy(global.ProxyTable.MoneyProxy)
@@ -4856,7 +4858,7 @@ local function MakeBuyGold500WTimerCallback_11_16(
         if goldCount > 5000000 then
             local buyOK, buyResult = buyStoreItem("金条", 1)
             if buyOK then
-                showLocalNotice(string.format("买金条成功，当前金币：%d", goldCount))
+                printLog(string.format("买金条成功，当前金币：%d", goldCount))
             else
                 SL:ShowSystemTips(string.format("买金条失败：%s", tostring(buyResult)))
                 if timerState.buygoldTimer then
@@ -4976,17 +4978,21 @@ end
 local function MakeBuyGold500WButtonHandler_11_16(timerState)
     return function()
         if timerState.buygoldTimer then
-            return
+            -- 原始root/52/26槽5–6：已有定时器时返回true，不重复启动。
+            return true
         end
 
         ShowLocalNoticeByType("开始检测金币(>500W买金条)")
         local callback = MakeBuyGold500WTimerCallback_11_16(
             BuyStoreItem,
-            ShowLocalNoticeByType,
+            PrintLog,
             timerState,
-            PrintLog
+            ShowLocalNoticeByType
         )
         timerState.buygoldTimer = SL:Schedule(callback, 0.5)
+
+        -- 原始root/52/26槽21–22：保存Schedule句柄后返回true。
+        return true
     end
 end
 

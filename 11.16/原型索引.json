@@ -4657,15 +4657,20 @@
       "child_count": 1,
       "parameter_count": 0,
       "instruction_count": 23,
-      "candidate_name": null,
-      "identity_status": "待识别",
+      "candidate_name": "MakeBuyGold500WButtonHandler_11_16（语义定位名；原始符号名未知）",
+      "identity_status": "匿名500W金币检测启动回调；23/23槽、H[0]父级捕获来源及buygoldbut活动接线已确认；原始符号名未知",
       "constants": [
         0.5,
         "SL",
         "Schedule",
         "开始检测金币(>500W买金条)",
         "buygoldTimer"
-      ]
+      ],
+      "recovery_status": "已写入唯一正式版；23/23槽逐槽核验；已有句柄与创建后两条路径均返回true",
+      "business_summary": "检查共享timerState.buygoldTimer；已存在则返回true；否则经ShowLocalNoticeByType提示启动，创建root/52/26/0周期回调，以SL:Schedule(callback,0.5)启动并保存句柄，最后返回true。",
+      "parent_closure": "root/52槽579 Opcode387创建childIndex=26、captureCount=4；槽580–583依次捕获父H[3]/H[13]/H[4]/H[0]，对应独立root52ModuleState/ShowLocalNoticeByType/BuyStoreItem/PrintLog。当前活动按钮适配仍使用共享timerState（MainLeftBottom.z），该状态承载差异沿用OBS-011。",
+      "execution_link": "root/52按钮配置buygoldbut接入本回调；本回调槽13–17创建root/52/26/0，按父H[2]/H[3]/H[0]/H[1]捕获BuyStoreItem/PrintLog/timerState/ShowLocalNoticeByType。",
+      "reconstruction": "23槽语义恢复完成。成功返回true的两个路径均已修复；0.5秒SL:Schedule参数顺序与官方文档一致。未执行Lua编译、APK安装或游戏内实测。"
     },
     {
       "preorder_id": 116,
@@ -4676,8 +4681,8 @@
       "child_count": 0,
       "parameter_count": 0,
       "instruction_count": 77,
-      "candidate_name": null,
-      "identity_status": "待识别",
+      "candidate_name": "MakeBuyGold500WTimerCallback_11_16（语义定位名；原始符号名未知）",
+      "identity_status": "匿名500W金币自动购买周期回调；77/77槽及4项捕获来源、分支行为已确认；原始符号名未知",
       "constants": [
         "UnSchedule",
         5000000,
@@ -4702,7 +4707,12 @@
         1,
         "buygoldTimer",
         "Facade"
-      ]
+      ],
+      "recovery_status": "已写入唯一正式版；77/77槽逐槽核验；成功分支回调目标已按H[1]=PrintLog修正",
+      "business_summary": "取得MoneyProxy与金币ID；读取金币数；金币数严格大于5000000时调用BuyStoreItem(\"金条\",1)，成功后调用PrintLog输出金额并保留定时器；购买失败或金币不足时显示系统提示并取消现有buygoldTimer。",
+      "parent_closure": "root/52/26槽13 Opcode387创建childIndex=0、captureCount=4；槽14–17依次捕获父H[2]/H[3]/H[0]/H[1]，映射为H[0]=BuyStoreItem、H[1]=PrintLog、H[2]=timerState、H[3]=ShowLocalNoticeByType（本函数体不读取H[3]）。",
+      "execution_link": "由root/52/26启动，间隔0.5秒循环；调用MoneyProxy查询金币；高于500万时购买金条；低于或等于500万、金币数量无效或购买失败时按原始分支提示/停止；MoneyProxy相关签名未见公开3.40.x文档。",
+      "reconstruction": "77槽和4项捕获闭合。SL:UnSchedule(scheduleID)、SL:ShowSystemTips(str)参数形态与官方文档一致；MoneyProxy/GetMoneyIdByName/GetMoneyCountById及Facade:retrieveProxy未见官方公开签名，按原始VM的receiver、实参顺序确认，不扩展猜测。当前timerState适配差异OBS-011保留；未执行Lua编译、APK安装或游戏内实测。"
     },
     {
       "preorder_id": 117,
