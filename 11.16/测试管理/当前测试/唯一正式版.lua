@@ -1789,13 +1789,16 @@ function MainLoop()
 end
 
 
--- 11.16 root/23：InitGatherMonsters。
--- 与11.2/11.9整合版对照后，按11.16原型签名修正为0显式参数。
--- root/23原型为36条指令、7项捕获；通过模块级timerState及本地状态/配置/调度依赖实现捕获语义。
--- 业务主体仍有未逐槽核实的部分；不得把跨版本复用部分标记为11.16指令级完整恢复。
+-- 11.16 root/23：InitGatherMonsters，36/36槽逐槽静态核验完成。
+-- 原始父级root槽241创建本闭包，槽242–248依序捕获H[0..6]：
+-- H[0]=独立root52ModuleState，H[1]=isGatherRunning，H[2]=FormatStateChange，
+-- H[3]=gatherStatusText，H[4]=ResetGatherMonsterData，H[5]=gatherConfig，H[6]=PrintLog。
+-- 本版将原始H[0]状态对象适配为timerState（MainLeftBottom.z）；StopGatherMonsters
+-- 与root/52/36活动按钮入口共用该timerState，保持当前版本的启停句柄读写闭环。
+-- 原始表身份与本版适配表不同的事实继续列入OBS-011，不冒称两张表恒等。
 local function InitGatherMonsters()
-    -- 原型root/23为0参数、7个upvalue；计时器表由模块级z共享捕获，
-    -- 不是由按钮回调临时作为显式参数传入。
+    -- 当前适配层以timerState保存周期句柄；存在旧句柄时先取消并清空，
+    -- 再按原始顺序开启运行标志、切换IDLE、复位目标状态、安排MainLoop回调并记录阈值。
     if timerState.gatherTimer then
         SL:UnSchedule(timerState.gatherTimer)
         timerState.gatherTimer = nil
