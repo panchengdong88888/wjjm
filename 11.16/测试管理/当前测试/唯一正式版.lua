@@ -2618,8 +2618,11 @@ function BlacklistPlayerDetection()
     end
 end
 
--- 11.16 root/63：LuaSendMsg（92条指令，0个固定参数、2个upvalues、0个子原型）。
--- 原始闭包捕获本地状态表a与PrintLog；先绑定a.LuaSendMsg，全局导出由doInit的Schedule回调执行。
+-- 11.16 root/63：LuaSendMsg（92条物理指令，0个显式参数、2个upvalues、0个子原型）。
+-- root槽48创建本闭包并声明2项捕获：H[0]=root N[0]（MainLeftBottom.a），
+-- H[1]=root N[4]（root/51 PrintLog）；root槽51将闭包写入a.LuaSendMsg。
+-- 原型寄存器核对：hookKey及message.msgId均取args[1]；回调独立参数messageId取args[6]。
+-- 日志通过ipairs(args)遍历完整原始变参表，不是只遍历message.param1–param4。
 local capturedPrintLog = PrintLog
 
 a.LuaSendMsg = function(...)
@@ -2630,7 +2633,7 @@ a.LuaSendMsg = function(...)
 
     local message = {
         recog = 0,
-        msgId = messageId,
+        msgId = args[1],
         param1 = args[2],
         param2 = args[3],
         param3 = args[4],
@@ -2642,14 +2645,8 @@ a.LuaSendMsg = function(...)
 
     if not blockedIndex then
         local formattedParams = {}
-        local parameterSource = {
-            message.param1,
-            message.param2,
-            message.param3,
-            message.param4,
-        }
 
-        for _, value in ipairs(parameterSource) do
+        for _, value in ipairs(args) do
             if type(value) == "string" then
                 table.insert(formattedParams, "'" .. value .. "'")
             else
