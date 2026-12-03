@@ -391,7 +391,8 @@ local ForgeZodiacToggleHandler
 
 -- 11.16 root/79：forgeZodiac（212条物理指令；0个显式参数；12个捕获值）。
 -- 定时回调状态位于MainLeftBottom.z.forgeZodiac。
--- 捕获映射：H[0]=MainLeftBottom.z；H[1]=checkGold；H[2]=ForgeZodiacToggleHandler；
+-- 原始H[0]捕获root slot42重置后的独立root52ModuleState；H[1]=checkGold；H[2]=ForgeZodiacToggleHandler。
+-- 当前锻造状态适配到MainLeftBottom.z.forgeZodiac；这是当前重建层的状态承载方式，不等同原始H[0]。
 -- H[3]=PrintLog；H[4]/H[5]=移动坐标151/144；H[6]/H[7]=NPC index 41/UserID 10030；
 -- H[8]=十二生肖普通装备名称表；H[9]=helper_root_53；H[10]=helper_root_72；H[11]=Nested_find。
 local function forgeZodiac()
@@ -734,7 +735,7 @@ end
 -- 11.16 root/52/13：13条物理指令，0个显式参数，3项捕获。
 -- 精确父级创建点：root/52槽591 Opcode178，childIndex=13，captureCount=3；
 -- 槽592/593/594依次捕获父级H[3]/H[14]/H[15]，随后槽595将闭包写入cruisebut。
--- root/52的H[3]来自root N[3]，即MainLeftBottom.z计时器状态表；
+-- 原始root/52的H[3]来自root slot42重置后的独立root52ModuleState；当前见人跑按钮适配器另用MainLeftBottom.z保存cruiseRunTimer，差异登记为OBS-011。
 -- H[14]=root N[83]=root/11（关闭见人跑回调）；H[15]=root N[82]=root/25（开启见人跑回调）。
 -- 两个回调原型均已分别恢复；root/25本身的13项捕获数组仍须保持原始生命周期并正确注入。
 -- H[0].cruiseRunTimer为分支条件；真值分支调用H[1]，假值分支调用H[2]；
@@ -1063,14 +1064,16 @@ end
 
 
 -- 11.16 root/11：31条物理指令；0参数；root槽540创建，槽541–546捕获N[3]/N[74]/N[75]/N[79]/N[0]/N[5]。
--- H[0]=MainLeftBottom.z，H[3]为root/60捕获回调，H[4]=MainLeftBottom，H[5]=ShowLocalNoticeByType；
+-- 原始H[0]捕获root slot42重置后的独立root52ModuleState；H[3]为root/60捕获回调，H[4]=MainLeftBottom，H[5]=ShowLocalNoticeByType。
+-- 当前stopCruise适配调用把MainLeftBottom.z作为timerState传入，原始捕获来源与适配对象的差异登记为OBS-011。
 -- H[1]=root N[74]：同时被root/25/0及其两个子闭包共享写入false，属于见人跑流程共享状态门控；H[2]=root N[75]：同时被root/32捕获为见人跑提示的一次性门控。两者必须以共享cell代理接入，不能以普通boolean副本模拟。
 -- 主体：取消并清空巡航计时器；复位H[1]/H[2]；调用H[3]清理目标；恢复巡航暂停标志；
 -- 不在白名单地图时调用MainLeftBottom.zd(true)，最后提示关闭见人跑。本项不计完整静态恢复。
 local function make_helper_root_11(capturedUpvalues)
     return function()
         -- root/11捕获数组按Lua 1-based顺序：
-        -- [1]=root N[3]计时器状态表，[2]=root N[74]共享暂停门控，
+        -- 原始[1]=root slot42重置后的独立root52ModuleState，[2]=root N[74]共享暂停门控；
+        -- 当前stopCruise适配器传入MainLeftBottom.z作为timerState（OBS-011）。
         -- [3]=root N[75]提示一次性门控，[4]=root N[79]清理攻击目标回调，
         -- [5]=root N[0]MainLeftBottom模块表，[6]=root N[5]关闭提示函数。
         local state = capturedUpvalues[1]
@@ -1279,7 +1282,8 @@ end
 -- 11.16 root/33/0：21条物理指令，1个显式参数，6个upvalue。
 -- 闭包体已恢复；H[0]与H[1]的父级词法来源尚未由root/33闭包创建点证实，
 -- root/33槽位39创建本闭包，槽位40/41分别将root/33的H[0]/H[1]捕获到本闭包。
--- root/33的父级创建映射已确认：H[0]=MainLeftBottom.z，H[1]=ShowLocalNoticeByType。
+-- root/33的父级创建映射已确认：原始H[0]=root slot42重置后的独立root52ModuleState，H[1]=ShowLocalNoticeByType。
+-- 当前是否将该状态映射适配为MainLeftBottom.z，需按实际工厂调用点单独判断；不把原始捕获名写成z。
 -- 因此本闭包capturedUpvalues[0]是主界面状态表，capturedUpvalues[1]是本地提示回调。
 -- slot1–3读取H[0].putoutTimer并判断真值；假值路径经slot4跳到slot12。
 -- 真值路径执行SL:UnSchedule(timer)，随后清空H[0].putoutTimer。
@@ -3251,7 +3255,8 @@ end
 
 -- ============================================================================
 -- 11.16 root/10：startForgeZodiac（29条物理指令，0参数，5个upvalue）。
--- 捕获映射：H[0]=MainLeftBottom.z；H[1]=root/14生肖锻造按钮/通知回调；
+-- 原始H[0]捕获root slot42重置后的独立root52ModuleState；H[1]=root/14生肖锻造按钮/通知回调。
+-- 当前startForgeZodiac主体使用MainLeftBottom.z承载锻造状态，属于重建适配层，与原始捕获来源不同。
 -- H[2]=_G.log；H[3]=root/78的SL:Schedule包装；H[4]="蛇·[普通]"。
 -- ============================================================================
 function startForgeZodiac()
@@ -3508,7 +3513,8 @@ end
 -- ============================================================================
 -- 11.16 root/14：ForgeZodiacToggleHandler（51条物理指令，1个显式参数）。
 -- 高置信候选名：root/10将该闭包捕获为停止回调并传入提示文本。
--- 捕获：H[0]=MainLeftBottom.z；H[1]=父root N[1]（身份未知，当前主体未读取）；
+-- 原始H[0]捕获root slot42重置后的独立root52ModuleState；H[1]=父root N[1]（身份未知，当前主体未读取）。
+-- 当前停止回调调用方传入MainLeftBottom.z作为state适配值，原始捕获与当前适配差异不据此判定为运行错误。
 -- H[2]=ShowLocalNoticeByType（由CSV捕获映射记录确认，且本体末段调用该回调）。
 -- 另有独立的SL:ShowSystemTips(message)提示调用；本函数没有证据表明调用_G.log。
 -- 按本版指令恢复定时器/状态清理、NPC对话层关闭、按钮配置复位及双提示。
@@ -4228,7 +4234,8 @@ end
 -- ============================================================================
 -- 11.16 root/27：AppleMapTimerCallback_11_16（307条物理指令，0显式参数，9项捕获）。
 -- 父级root槽343 Opcode121创建，槽344–352按顺序捕获：
--- H[0]=MainLeftBottom.z；H[1]=root/73攻城时间判断；
+-- 原始H[0]捕获root slot42重置后的独立root52ModuleState；H[1]=root/73攻城时间判断。
+-- 当前苹果地图定时器适配层使用MainLeftBottom.z作为appleMapState（OBS-011）。
 -- H[2]=root/80 ShowLocalNoticeByType；H[3]=root/65盟重/土城字面查找；
 -- H[4]=root/28称号51295有效期判断；H[5]=root/61 backCity；
 -- H[6]=root/59单参数停止/按钮复位回调；H[7]=root/51 PrintLog；
@@ -4585,7 +4592,8 @@ end
 -- ============================================================
 -- 精确父级创建点：root/52槽610 Opcode121，childIndex=16，captureCount=5；
 -- 槽611–615依次捕获父级H[3]、H[0]、H[16]、H[17]、H[18]；
--- 槽616将该闭包写入rewardbut。H[3]=root N[3]计时器状态表，H[0]=root N[4] PrintLog；
+-- 槽616将该闭包写入rewardbut。原始H[3]=root/52的独立root52ModuleState捕获，H[0]=root N[4] PrintLog。
+-- 当前奖励按钮适配器使用MainLeftBottom.z作为timerState，属于原始捕获与重建状态承载分离（OBS-011）。
 -- root创建root/52时H[16]=root N[11]=36，H[17]=root N[12]奖励记录表，H[18]=root N[9]=0.2秒。
 -- 本版函数体与11.9同职责MakeRewardButtonHandler结构一致；本版直接使用SL:Schedule。
 local function MakeRewardButtonHandler_11_16(
@@ -5785,7 +5793,7 @@ end
 -- 11.16 root/25：按本版13项真实捕获值接线启停按钮
 -- ============================================================================
 -- root/25捕获顺序（Lua数组1-based）：
--- [1]=root N[3]=MainLeftBottom.z（计时器状态表）
+-- 原始[1]=root N[3]，即root slot42重置后的独立root52ModuleState；当前见人跑按钮适配器以MainLeftBottom.z承载cruiseRunTimer（OBS-011）。
 -- [2]=root N[5]=ShowLocalNoticeByType
 -- [3]=root N[74]=与root/25/0 H[0]共享的cruiseGatherPaused单元
 -- [4]=root N[81]；[5]=root N[78]；[6]=root N[4]=PrintLog
@@ -6728,7 +6736,7 @@ local function BuildMainLeftBottomCallbackMap_11_16(context)
         context.mainPanelState or moduleState.a,
         PrintLog
     )
-    -- root/52/16父级捕获已闭合：H[3]=timerState、H[0]=PrintLog，
+    -- root/52/16原始捕获H[3]来自独立root52ModuleState、H[0]=PrintLog；当前适配器调用时传入MainLeftBottom.z作为timerState（OBS-011）。
     -- H[16]=36、H[17]=14项奖励记录、H[18]=0.2秒。
     callbackMap.rewardbut = MakeRewardButtonHandler_11_16(
         timerState,
