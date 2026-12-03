@@ -3083,7 +3083,7 @@
       "parameter_count": 0,
       "instruction_count": 5,
       "candidate_name": "make_helper_root_50_3（合成定位名）",
-      "identity_status": "闭包体已恢复；父级捕获变量身份待确认",
+      "identity_status": "闭包体已恢复；H[0]窗口对象来源及取消按钮注册入口已确认",
       "constants": [
         "GUI",
         "Win_Close"
@@ -3104,9 +3104,9 @@
         "child_upvalue": 0
       },
       "reconstruction": {
-        "status": "body_recovered_capture_identity_pending",
-        "description": "root/50槽位441 Opcode387创建childIndex=3闭包，槽位442 Opcode243捕获父N[7]到H[0]。子体Opcode253/138准备GUI.Win_Close，N[1]保存GUI receiver、N[0]保存方法；Opcode324将H[0]写入N[2]；Opcode123按N[1]..N[2]调用，等价于GUI:Win_Close(H[0])。此前参数范围判断1..0已纠正，实际B=2，捕获值是调用参数。",
-        "confidence": "raw_dispatch_and_parent_capture_verified",
+        "status": "verified_parent_capture_and_cancel_button_binding",
+        "description": "root/50槽441 Opcode387创建childIndex=3闭包，槽442 Opcode243捕获父N[7]到H[0]；父N[7]由root/50槽13–29的GUI:Win_Create调用返回，当前正式版inputNumber中的window与该值对应。槽443按GUI:addOnClickEvent调用形状注册该闭包；当前正式版明确将make_helper_root_50_3(window)注册到cancelButton。子体Opcode253/138准备GUI.Win_Close，Opcode324将H[0]作为窗口对象参数写入N[2]；Opcode123以N[1]..N[2]调用，等价于GUI:Win_Close(window)。",
+        "confidence": "raw_dispatch_parent_capture_and_current_source_binding_verified",
         "parent_capture": {
           "parent": "root/50",
           "create_slot": 441,
@@ -3118,7 +3118,7 @@
           "parent_register": 7,
           "child_upvalue": 0
         },
-        "unresolved": "父级N[7]的原始词法变量名及业务身份待确认；不计完整函数"
+        "unresolved": "原始匿名闭包符号名未恢复；不影响捕获值语义与活动注册入口闭合"
       }
     },
     {
