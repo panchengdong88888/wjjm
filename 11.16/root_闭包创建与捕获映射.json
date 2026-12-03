@@ -560,7 +560,7 @@
           "sourceKind": "parent-local-register"
         }
       ],
-      "evidence": "root/52槽155 Opcode387创建childIndex=23、captureCount=5；槽156–160依次读取捕获描述符。root/52自身由root捕获H[0..18]=root N[4],N[2],N[0],N[3],N[89],N[1],N[67],N[7],N[62],N[8],N[88],N[38],N[39],N[5],N[83],N[82],N[11],N[12],N[9]，因此子原型捕获顺序可换算为MainLeftBottom.a(H2)、MainLeftBottom(H3)、PrintLog(H0)、root N[89](H4，符号未识别)、root/52局部N[5]（slot145已装载SL）。 root/52的H[4]现已由root槽631闭包创建记录进一步定位为root/21商店购买辅助闭包（root N[89]）；root/21原始局部函数名仍未识别。",
+      "evidence": "root/52槽155 Opcode387创建childIndex=23、captureCount=5；槽156–160依次读取捕获描述符。root/52自身由root捕获H[0..18]=root N[4],N[2],N[0],N[3],N[89],N[1],N[67],N[7],N[62],N[8],N[88],N[38],N[39],N[5],N[83],N[82],N[11],N[12],N[9]，因此子原型捕获顺序可换算为MainLeftBottom.a(H2)、root slot42创建的独立root52ModuleState(H3)、PrintLog(H0)、root N[89](H4，符号未识别)、root/52局部N[5]（slot145已装载SL）。 root/52的H[4]现已由root槽631闭包创建记录进一步定位为root/21商店购买辅助闭包（root N[89]）；root/21原始局部函数名仍未识别。",
       "parentPath": "root/52"
     },
     {
@@ -1187,7 +1187,9 @@
           "slot": 242,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 243,
@@ -1255,7 +1257,9 @@
           "slot": 252,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 253,
@@ -1394,7 +1398,9 @@
           "slot": 266,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 267,
@@ -1472,7 +1478,9 @@
           "slot": 274,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "childUpvalueIndex": 1,
@@ -1610,7 +1618,9 @@
           "slot": 289,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 290,
@@ -1676,8 +1686,8 @@
           "opcode": 243,
           "sourceRegister": 3,
           "sourceKind": "parent-local-register",
-          "source_symbol": "MainLeftBottom.z",
-          "source_evidence": "root N[3]由root/11创建点捕获链及root初始化证据确认为MainLeftBottom.z"
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 296,
@@ -1837,7 +1847,9 @@
           "sourceRegister": 3,
           "sourceKind": "parent-local-register",
           "childUpvalueIndex": 0,
-          "sourceSymbol": "MainLeftBottom.z状态表"
+          "sourceSymbol": "MainLeftBottom.z状态表",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 339,
@@ -1924,7 +1936,9 @@
           "sourceRegister": 3,
           "sourceKind": "parent-local-register",
           "childUpvalueIndex": 0,
-          "sourceSymbol": "MainLeftBottom.z"
+          "sourceSymbol": "MainLeftBottom.z",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 345,
@@ -2030,7 +2044,9 @@
           "slot": 354,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "childUpvalueIndex": 1,
@@ -2176,7 +2192,9 @@
           "slot": 383,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 384,
@@ -2226,7 +2244,9 @@
           "slot": 387,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 388,
@@ -2325,7 +2345,9 @@
           "slot": 400,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 401,
@@ -2606,7 +2628,9 @@
           "slot": 527,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "childUpvalueIndex": 1,
@@ -2718,7 +2742,9 @@
           "slot": 541,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 542,
@@ -3151,7 +3177,9 @@
           "slot": 624,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         }
       ]
     },
@@ -3204,7 +3232,9 @@
           "slot": 628,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "childUpvalueIndex": 3,
@@ -3284,7 +3314,9 @@
           "slot": 637,
           "opcode": 243,
           "sourceRegister": 3,
-          "sourceKind": "parent-local-register"
+          "sourceKind": "parent-local-register",
+          "source_symbol": "root slot42 Opcode199重置后创建的独立root52ModuleState（非MainLeftBottom.z）",
+          "source_evidence": "root slot34/35先将N[3]绑定到MainLeftBottom并读取z字段；但root slot42 Opcode199以N[3]={}覆盖该寄存器。此后root创建闭包捕获N[3]时，来源是独立root52ModuleState，不是MainLeftBottom.z。"
         },
         {
           "slot": 638,
