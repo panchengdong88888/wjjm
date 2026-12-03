@@ -92,46 +92,104 @@ function GetMainPlayerID()
     return global.gamePlayerController:GetMainPlayerID()
 end
 
--- 依据3.40.x元变量文档判断主玩家是否为离线状态玩家。
--- MAIN_ACTOR_ID提供主玩家actorID；ACTOR_IS_OFFLINE的文档返回类型为string。
--- 文档未列出字符串枚举：空/0/false/online/在线/no表示在线，其余非空文本按离线处理。
-local function IsMainPlayerOffline_11_16()
-    local actorIDOK, actorID = pcall(function()
-        return SL:GetMetaValue("MAIN_ACTOR_ID")
-    end)
-    if not actorIDOK or actorID == nil or actorID == "" then
-        return true
+-- 本机登录会话状态不能用ACTOR_IS_OFFLINE判断：
+-- 该元变量只描述actor是否为“离线状态玩家”，并不等于客户端是否被服务器踢下线。
+-- 这里改用游戏世界生命周期事件，并检查系统提示弹窗中的强制离线/异地登录文字。
+local function SetMainLeftBottomSessionOnline_11_16(isOnline)
+    MainLeftBottom.sessionOnline = (isOnline == true)
+
+    local infoStatusTxt = MainLeftBottom.a and MainLeftBottom.a.infoStatusTxt
+    if infoStatusTxt then
+        GUI:Text_setString(
+            infoStatusTxt,
+            MainLeftBottom.sessionOnline and "状态:在线" or "状态:离线"
+        )
+        GUI:Text_setTextColor(
+            infoStatusTxt,
+            MainLeftBottom.sessionOnline and "#00ff00" or "#ff0000"
+        )
+    end
+end
+
+-- 系统提示事件的payload文档只说明为table，未给出固定字段名；
+-- 因此递归检查有限层级中的字符串字段和值，只匹配明确的踢下线提示关键词。
+local function ContainsForcedOfflineNotice_11_16(value, depth, visited)
+    local valueType = type(value)
+    if valueType == "string" then
+        local textValue = string.lower(value)
+        return string.find(textValue, "强制离线", 1, true) ~= nil
+            or string.find(textValue, "被强制离线", 1, true) ~= nil
+            or string.find(textValue, "其他位置登录", 1, true) ~= nil
+            or string.find(textValue, "异地登录", 1, true) ~= nil
     end
 
-    local offlineOK, offlineValue = pcall(function()
-        return SL:GetMetaValue("ACTOR_IS_OFFLINE", actorID)
-    end)
-    if not offlineOK then
-        return true
-    end
-
-    if offlineValue == nil or offlineValue == false or offlineValue == 0 then
+    if valueType ~= "table" or depth >= 5 then
         return false
     end
 
-    if type(offlineValue) == "string" then
-        local stateText = string.lower(
-            string.gsub(offlineValue, "^%s*(.-)%s*$", "%1")
-        )
-        if stateText == ""
-            or stateText == "0"
-            or stateText == "false"
-            or stateText == "online"
-            or stateText == "在线"
-            or stateText == "no"
-            or stateText == "正常"
+    visited = visited or {}
+    if visited[value] then
+        return false
+    end
+    visited[value] = true
+
+    for key, item in pairs(value) do
+        if ContainsForcedOfflineNotice_11_16(key, depth + 1, visited)
+            or ContainsForcedOfflineNotice_11_16(item, depth + 1, visited)
         then
-            return false
+            return true
         end
-        return true
     end
 
-    return offlineValue == true or offlineValue == 1
+    return false
+end
+
+local function RegisterMainLeftBottomSessionEvents_11_16()
+    -- doInit_PlainButtons构建的是已经进入游戏世界的主界面，因此初始状态为在线。
+    SetMainLeftBottomSessionOnline_11_16(true)
+
+    local function bindEvent(eventID, eventTag, eventCallback)
+        if eventID == nil then
+            return
+        end
+
+        -- 重复初始化时先注销同名监听，防止事件回调重复累积。
+        pcall(function()
+            SL:UnRegisterLUAEvent(eventID, eventTag)
+        end)
+        pcall(function()
+            SL:RegisterLUAEvent(eventID, eventTag, eventCallback)
+        end)
+    end
+
+    bindEvent(
+        LUA_EVENT_ENTER_WORLD,
+        "MainLeftBottom会话状态-进入游戏世界",
+        function()
+            SetMainLeftBottomSessionOnline_11_16(true)
+        end
+    )
+
+    bindEvent(
+        LUA_EVENT_LEAVE_WORLD,
+        "MainLeftBottom会话状态-离开游戏世界",
+        function()
+            SetMainLeftBottomSessionOnline_11_16(false)
+        end
+    )
+
+    bindEvent(
+        LUA_EVENT_NOTICE_SYSYTEM_TIPS,
+        "MainLeftBottom会话状态-强制离线提示",
+        function(...)
+            for index = 1, select("#", ...) do
+                if ContainsForcedOfflineNotice_11_16(select(index, ...), 0, {}) then
+                    SetMainLeftBottomSessionOnline_11_16(false)
+                    return
+                end
+            end
+        end
+    )
 end
 
 -- 11.16 root/39：1个常量，7条指令。该函数名为IsDie，
@@ -7052,6 +7110,9 @@ local function CreateStandaloneButton(uiParent, key, title, x)
 end
 
 local function doInit_PlainButtons()
+    -- 先注册本机登录会话状态事件；后续状态行只读取同一事件标记。
+    RegisterMainLeftBottomSessionEvents_11_16()
+
     -- G5：只单独执行正式初始化中的PrintLog调用，不加入配置构建、时间读取或快照赋值。
     local printLog = PrintLog
     printLog("插件初始化完成")
@@ -7325,14 +7386,14 @@ local function doInit_PlainButtons()
         end
         GUI:Text_setString(infoPowerTxt, "战力:" .. tostring(combatPower))
 
-        local isOffline = IsMainPlayerOffline_11_16()
+        local isOnline = MainLeftBottom.sessionOnline ~= false
         GUI:Text_setString(
             infoStatusTxt,
-            isOffline and "状态:离线" or "状态:在线"
+            isOnline and "状态:在线" or "状态:离线"
         )
         GUI:Text_setTextColor(
             infoStatusTxt,
-            isOffline and "#ff0000" or "#00ff00"
+            isOnline and "#00ff00" or "#ff0000"
         )
     end
 
@@ -7717,14 +7778,14 @@ local function UpdateMainInfoTexts_11_16(
     moduleState, moneyProxy, infoGoldTxt, infoYuanbaoTxt, infoPowerTxt, infoStatusTxt
 )
     if infoStatusTxt then
-        local isOffline = IsMainPlayerOffline_11_16()
+        local isOnline = MainLeftBottom.sessionOnline ~= false
         GUI:Text_setString(
             infoStatusTxt,
-            isOffline and "状态:离线" or "状态:在线"
+            isOnline and "状态:在线" or "状态:离线"
         )
         GUI:Text_setTextColor(
             infoStatusTxt,
-            isOffline and "#ff0000" or "#00ff00"
+            isOnline and "#00ff00" or "#ff0000"
         )
     end
 
