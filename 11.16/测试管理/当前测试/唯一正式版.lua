@@ -4718,6 +4718,9 @@ end
 -- ============================================================
 -- 与11.9同职责FormatResourceCount主体一致；保留本版阈值与取整顺序。
 local function FormatResourceCount_11_16(value)
+    -- 原始root/52/6/3槽1–3：false/nil归一为0；数值0在Lua中是真值，保持原值。
+    value = value or 0
+
     if value < 100000 then
         return tostring(value)
     end
