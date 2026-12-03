@@ -712,7 +712,7 @@ end
 
 -- 11.16 root/50/1：5条物理指令，0个显式参数，2个upvalue。
 -- 父级root/50槽243创建childIndex=1；槽244/245依次捕获N[20]共享模式状态与N[24]颜色同步回调。
--- 父级在槽242准备N[22]按钮作为事件目标，槽246注册该闭包；N[22]为numInputModeStack叠加按钮。
+-- 字节码中的父级槽242/246确有按钮目标与注册记录，但它们位于槽184无条件跳转所越过的槽185–285内，运行时不可达；本闭包仅保留为原型主体恢复。
 -- 原始执行：N[0]=true -> H[0]=N[0] -> 读取H[1] -> 无参调用H[1]() -> 结束。
 -- 这里的capturedStateSetter是写回共享upvalue cell的适配器，不是原始局部变量名，也不是布尔值副本。
 local function make_helper_root_50_1(capturedStateSetter, capturedCallback)
@@ -724,7 +724,7 @@ end
 
 -- 11.16 root/50/2：5条物理指令，0个显式参数，2个upvalue。
 -- 父级root/50槽280创建childIndex=2；槽281/282依次捕获同一N[20]共享模式状态与N[24]颜色同步回调。
--- 父级在槽279准备N[23]按钮作为事件目标，槽285注册该闭包；N[23]为numInputModeSingle单个按钮。
+-- 字节码中的父级槽279/285确有按钮目标与注册记录，但它们位于槽184无条件跳转所越过的槽185–285内，运行时不可达；本闭包仅保留为原型主体恢复。
 -- 原始执行：N[0]=false -> Opcode330写H[0]=false并融合槽3读取H[1] -> 无参调用H[1]() -> 结束。
 -- 与root/50/1分别保留true/false状态写入；两个原型不能合并。
 local function make_helper_root_50_2(capturedStateSetter, capturedCallback)
@@ -6321,7 +6321,7 @@ local function make_helper_root_50_0(capturedUpvalues)
 
         GUI:Win_Close(capturedUpvalues[4])
         local callbackFlag
-        if capturedUpvalues[5] then
+        if capturedUpvalues[5] and capturedUpvalues[6] == false then
             callbackFlag = false
         end
         capturedUpvalues[7](tonumber(priceText), itemName, callbackFlag)
@@ -6451,10 +6451,9 @@ end
 -- ============================================================
 -- 11.16 root/50：inputNumber（444条物理指令，5个显式参数，5个子闭包）
 -- ============================================================
--- 本版常量确认这是自定义数字输入窗口：460x240；包含价格输入框、
--- 可选物品名称输入框、单个/叠加模式、确认/取消按钮及格式提示。
--- root/50/0为上方已恢复的确认校验回调；root/50/3负责关闭窗口。
--- 本函数先按已恢复子闭包和本版常量完成可用主体；具体控件坐标/视觉细节留待整体验证。
+-- 本版常量确认这是自定义数字输入窗口：460x240；包含价格输入框、可选物品名称输入框、确认/取消按钮及格式提示。
+-- root/50/0为确认校验回调；root/50/3负责关闭窗口。
+-- root/50父级槽184 Opcode388无条件跳转到槽286，循环尾递增后从槽287继续，故槽185–285整段不可达；其中单个/叠加模式按钮、root/50/1、root/50/2、root/50/4的创建/注册代码不会运行。
 -- 参数对应调用点：标题、初始价格、确认回调、可选物品名称、是否允许叠加数量。
 local function inputNumber(title, initialPrice, onConfirm, itemName, useStackQuantity)
     local screenW = MainLeftBottom.a.screenW
@@ -6509,7 +6508,7 @@ local function inputNumber(title, initialPrice, onConfirm, itemName, useStackQua
     GUI:TextInput_setFontColor(priceInput, "#ffffff")
     GUI:TextInput_setString(priceInput, tostring(initialPrice or ""))
 
-    local needItemName = itemName ~= nil and itemName ~= ""
+    local needItemName = itemName ~= nil
     local nameInput
     if needItemName then
         GUI:Text_Create(
@@ -6537,62 +6536,15 @@ local function inputNumber(title, initialPrice, onConfirm, itemName, useStackQua
         [2] = needItemName,
         [3] = nameInput,
         [4] = window,
-        [5] = useStackQuantity and true or false,
-        [6] = nil,
+        [5] = nil,
+        [6] = useStackQuantity,
         [7] = onConfirm
     }
 
-    local modeLabel = GUI:Text_Create(
-        panel, "numInputModeLabel", 24, 35,
-        16, "#ffffff", "上架方式"
-    )
-    local singleButton = GUI:Button_Create(
-        panel, "numInputModeSingle", 125, 18,
-        "res/public/fuzhu_btn.png"
-    )
-    local stackButton = GUI:Button_Create(
-        panel, "numInputModeStack", 220, 18,
-        "res/public/fuzhu_btn.png"
-    )
-    GUI:Button_setTitleText(singleButton, "单个")
-    GUI:Button_setTitleText(stackButton, "叠加")
-    GUI:Button_setTitleFontSize(singleButton, 18)
-    GUI:Button_setTitleFontSize(stackButton, 18)
-    GUI:Button_setTitleFontName(singleButton, "res/public/kaiti2.ttf")
-    GUI:Button_setTitleFontName(stackButton, "res/public/kaiti2.ttf")
-
-    -- 11.16 root/50/4：数字输入窗口模式按钮颜色同步（23条物理指令，0显式参数，3项捕获）。
-    -- 父级root/50槽206创建该闭包，槽207–209依次捕获N[22]、N[20]、N[23]：
-    -- H[0]=stackButton（父级后续槽218接入numInputModeStack按钮），
-    -- H[1]=共享模式布尔状态N[20]，H[2]=singleButton（父级后续槽255接入numInputModeSingle按钮）。
-    -- 原始23槽逻辑：stackMode为true时stackButton绿、singleButton白；为false时相反。
-    -- 当前明文先设置singleButton再设置stackButton，虽调用顺序与原始槽序相反，但控件/颜色对应关系一致。
-    -- 官方API依据：3.40.x GUI/按钮(Button).md，Button_setTitleColor(widget, value)，widget为obj、value为string；文档未声明返回值。
-    local function refreshModeColor()
-        local stackMode = capturedUpvalues[5]
-        GUI:Button_setTitleColor(
-            singleButton,
-            stackMode and "#ffffff" or "#00ff00"
-        )
-        GUI:Button_setTitleColor(
-            stackButton,
-            stackMode and "#00ff00" or "#ffffff"
-        )
-    end
-
-    -- 原始闭包对应关系：root/50/2绑定singleButton，写共享H[0]=false后调用root/50/4；
-    -- root/50/1绑定stackButton，写共享H[0]=true后调用同一个root/50/4。
-    -- 此处内联写入capturedUpvalues[5]，保证root/50/0确认回调和颜色同步回调读取同一共享模式状态。
-    GUI:addOnClickEvent(singleButton, function()
-        capturedUpvalues[5] = false
-        refreshModeColor()
-    end)
-    GUI:addOnClickEvent(stackButton, function()
-        capturedUpvalues[5] = true
-        refreshModeColor()
-    end)
-    refreshModeColor()
-
+    -- H[5]=父级N[9]：父级槽183将其置nil，至槽378创建确认回调前没有再写入。
+    -- H[6]=父级N[20]=第五个参数useStackQuantity。子原型槽64先清空N[3]；
+    -- 因H[5]为nil，槽66条件成立为false并执行槽67跳转，越过槽68–72，
+    -- 因此当前原始执行路径的第三个回调实参保持nil；不得把useStackQuantity错接到H[5]。
     local confirmButton = GUI:Button_Create(
         panel, "numInputOk", 285, -30,
         "res/public/fuzhu_btn.png"
