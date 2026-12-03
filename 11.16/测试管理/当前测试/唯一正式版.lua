@@ -1005,25 +1005,25 @@ local function make_helper_root_50_3(capturedWindow)
 end
 
 
--- root/62 UseItemByIndex：33条指令、0个显式参数、8项常量。
--- 11.16常量包含ipairs、SL:GetMetaValue、ITEM_INDEX_BY_NAME、ITEM_COUNT、
--- tonumber及SL:UseItemByIndex；与11.9同名闭包的业务体和API调用序列一致。
--- 旧版父级将randomTeleportItemNames作为捕获值注入无参闭包；11.16 root/62的
--- 本版父级创建/捕获指令未保存在当前提取集中，因此这里只恢复闭包主体，并用工厂参数
--- 显式承载名称表，不声称randomTeleportItemNames已由11.16父级逐槽证实。
--- 本项属于跨版本业务复用的部分恢复；待root父级捕获点/调用注册关系补齐后再计入完整函数。
+-- root/62：33条物理指令、0个显式参数、8项常量、0个子原型。
+-- 原始函数体通过ipairs(H[0])遍历名称表；每项按名称读取ITEM_INDEX_BY_NAME，
+-- 再按同一itemName读取ITEM_COUNT并执行tonumber，数量缺失/非数字时回退0。
+-- itemIndex存在且itemCount>0时，调用SL:UseItemByIndex(itemIndex)，并返回itemName；
+-- 遍历结束未命中时返回nil。原始函数体只读取H[0]，没有显式参数。
+-- 已核对root父级Opcode121/387闭包创建记录，未发现childIndex=62的创建事件；
+-- 因此H[0]真实来源、该闭包在本版的活动注册/调用关系仍待确认。
+-- 下方工厂参数仅是承载H[0]的保守适配入口，不代表root/62原型有一个显式参数，
+-- 也不把randomTeleportItemNames认定为本版原始父级局部变量。
 local function makeUseItemByIndex(randomTeleportItemNames)
     return function()
         for _, itemName in ipairs(randomTeleportItemNames) do
-            local itemIndex = tonumber(
-                SL:GetMetaValue("ITEM_INDEX_BY_NAME", itemName)
+            local itemIndex = SL:GetMetaValue(
+                "ITEM_INDEX_BY_NAME",
+                itemName
             )
-            local itemCount = 0
-            if itemIndex then
-                itemCount = tonumber(
-                    SL:GetMetaValue("ITEM_COUNT", itemIndex)
-                ) or 0
-            end
+            local itemCount = tonumber(
+                SL:GetMetaValue("ITEM_COUNT", itemName)
+            ) or 0
 
             if itemIndex and itemCount > 0 then
                 SL:UseItemByIndex(itemIndex)
