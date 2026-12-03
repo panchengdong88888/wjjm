@@ -1810,11 +1810,19 @@ end
 rootEnvironment.InitGatherMonsters = InitGatherMonsters
 
 
--- 11.16 root/29：ResetGatherMonsterData（20条物理指令；跨版本业务复用恢复）。
--- 本版原型签名：0参数、无子原型；常量包含空字符串、数值0及“数据已重置”。
--- 旧版11.2同名函数的复位顺序与本版常量/原型规模吻合；此处复用其已知业务主体。
--- 20条本版指令虽已定点提取，但本轮没有逐槽模拟；状态变量写入目标及ClearTargetID_2调用
--- 未宣称为本版指令级完全确认。若后续出现行为差异，再定点修订。
+-- 11.16 root/29：ResetGatherMonsterData（20条物理指令，20/20槽逐槽静态核验完成）。
+-- 本版原型为0参数、无子原型、9项捕获；root父级槽202创建闭包，槽203–211捕获：
+-- H[0..2] <- N[15..17]，H[3] <- N[25]，H[4..7] <- N[19..22]，H[8] <- N[4]。
+-- F()原始分派叶确认：slot1 Opcode89融合slot2–7，依次执行H[0]={}、H[1]=0、H[2]=0、读取H[3]；
+-- slot8调用H[3]()；slot9–10将false写入H[4]；slot11 Opcode150融合slot12–18，
+-- 依次执行H[5]=0、清空临时寄存器、H[6]=nil、H[7]=""、读取H[8]并装入“数据已重置”；
+-- slot19调用H[8]("数据已重置")；slot20结束函数。
+-- root父级slot187创建root/42到N[25]，该原型身份为ClearTargetID_2；H[3]因此为清除目标回调。
+-- H[8]来自root父级N[4]，由root/74捕获链确认为PrintLog。
+-- H[0]/H[1]/H[2]/H[4]/H[5]/H[6]/H[7]对应当前明文由MainLoop共用的7个复位状态cell；
+-- 当前可读明文以resettableTable、resetSlot16/17/19/20/21/22作为恢复别名。
+-- root/6父级捕获映射证实这些寄存器cell与MainLoop共享，但root/6完整573槽物理流未作为本轮依据，
+-- 因此上述别名不是已证明的原始局部变量符号名。
 function ResetGatherMonsterData()
     resettableTable = {}
     resetSlot16 = 0
