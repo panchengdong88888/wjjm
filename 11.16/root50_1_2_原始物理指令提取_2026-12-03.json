@@ -1,0 +1,396 @@
+{
+  "generated_at": "2026-12-03",
+  "source_file": "11.16/MainLeftBottom 11.16原版.lua",
+  "source_blob_sha": "ceadad470b2f73e82e8ff90d0d6417816058adaa",
+  "decoder_validation": {
+    "method": "按原版D() Base36-LZW解码，按S()原型解析；原版字节读取器对每个字节执行XOR 0x17",
+    "encoded_chars": 147000,
+    "decoded_bytes": 142522,
+    "consumed_bytes": 142522,
+    "prototype_count": 162,
+    "consistency_checks": [
+      "解码长度与既有解析报告142522字节一致",
+      "完整消费142522字节",
+      "原型数与原型索引162项一致",
+      "root/50/3、root/50/4边界与既有定点提取记录相邻偏移一致"
+    ]
+  },
+  "parent": {
+    "path": "root/50",
+    "parameter_count": 5,
+    "instruction_count": 444,
+    "child_count": 5,
+    "selected_physical_slots": [
+      {
+        "slot": 182,
+        "opcode": 64,
+        "A": 20,
+        "B": 4,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 206,
+        "opcode": 387,
+        "A": 24,
+        "B": 4,
+        "C": 3,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 207,
+        "opcode": 243,
+        "A": 0,
+        "B": 22,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 208,
+        "opcode": 243,
+        "A": 0,
+        "B": 20,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 209,
+        "opcode": 243,
+        "A": 0,
+        "B": 23,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 241,
+        "opcode": 138,
+        "A": 25,
+        "B": 25,
+        "C": "tostring",
+        "mode": 0,
+        "flags": 4
+      },
+      {
+        "slot": 242,
+        "opcode": 241,
+        "A": 27,
+        "B": 22,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 243,
+        "opcode": 387,
+        "A": 28,
+        "B": 1,
+        "C": 2,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 244,
+        "opcode": 243,
+        "A": 0,
+        "B": 20,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 245,
+        "opcode": 243,
+        "A": 0,
+        "B": 24,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 246,
+        "opcode": 123,
+        "A": 25,
+        "B": 28,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 277,
+        "opcode": 146,
+        "A": 25,
+        "B": 12,
+        "mode": 1,
+        "flags": 2
+      },
+      {
+        "slot": 278,
+        "opcode": 204,
+        "A": 25,
+        "B": 25,
+        "C": "tostring",
+        "mode": 0,
+        "flags": 4
+      },
+      {
+        "slot": 279,
+        "opcode": 64,
+        "A": 27,
+        "B": 23,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 280,
+        "opcode": 121,
+        "A": 28,
+        "B": 2,
+        "C": 2,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 281,
+        "opcode": 243,
+        "A": 0,
+        "B": 20,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 282,
+        "opcode": 243,
+        "A": 0,
+        "B": 24,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 283,
+        "opcode": 128,
+        "A": 25,
+        "B": 28,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 284,
+        "opcode": 64,
+        "A": 25,
+        "B": 24,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      },
+      {
+        "slot": 285,
+        "opcode": 123,
+        "A": 25,
+        "B": 25,
+        "C": 0,
+        "mode": 0,
+        "flags": 0
+      }
+    ],
+    "capture_mapping": {
+      "root_50_1": {
+        "create": {
+          "slot": 243,
+          "opcode": 387,
+          "destination_register": 28,
+          "child_index": 1,
+          "capture_count": 2
+        },
+        "captures": [
+          {
+            "slot": 244,
+            "opcode": 243,
+            "parent_register": 20,
+            "child_upvalue": 0
+          },
+          {
+            "slot": 245,
+            "opcode": 243,
+            "parent_register": 24,
+            "child_upvalue": 1
+          }
+        ],
+        "registration_call_slot": 246,
+        "button_register": 22
+      },
+      "root_50_2": {
+        "create": {
+          "slot": 280,
+          "opcode": 121,
+          "destination_register": 28,
+          "child_index": 2,
+          "capture_count": 2
+        },
+        "captures": [
+          {
+            "slot": 281,
+            "opcode": 243,
+            "parent_register": 20,
+            "child_upvalue": 0
+          },
+          {
+            "slot": 282,
+            "opcode": 243,
+            "parent_register": 24,
+            "child_upvalue": 1
+          }
+        ],
+        "registration_call_slot": 285,
+        "button_register": 23
+      },
+      "shared_state_initialization": {
+        "slot": 182,
+        "opcode": 64,
+        "destination_register": 20,
+        "source_register": 4,
+        "meaning": "N[20]=N[4]；父原型有5个显式参数，当前正式版第五参数为useStackQuantity"
+      },
+      "refresh_callback": {
+        "create_slot": 206,
+        "opcode": 387,
+        "destination_register": 24,
+        "child_index": 4,
+        "capture_count": 3,
+        "meaning": "N[24]为root/50/4模式颜色同步回调；其捕获映射已在第122节核验"
+      }
+    }
+  },
+  "prototypes": [
+    {
+      "path": "root/50/1",
+      "parameter_count": 0,
+      "instruction_count": 5,
+      "constant_count": 0,
+      "constants": [],
+      "byte_offsets": {
+        "prototype_start": 65605,
+        "prototype_end": 65663
+      },
+      "instructions": [
+        {
+          "slot": 1,
+          "opcode": 110,
+          "A": 0,
+          "B": 1,
+          "C": 0,
+          "mode": 0,
+          "flags": 0
+        },
+        {
+          "slot": 2,
+          "opcode": 162,
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "mode": 0,
+          "flags": 0
+        },
+        {
+          "slot": 3,
+          "opcode": 324,
+          "A": 0,
+          "B": 1,
+          "C": 0,
+          "mode": 0,
+          "flags": 0
+        },
+        {
+          "slot": 4,
+          "opcode": 128,
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "mode": 0,
+          "flags": 0
+        },
+        {
+          "slot": 5,
+          "opcode": 339,
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "mode": 0,
+          "flags": 0
+        }
+      ]
+    },
+    {
+      "path": "root/50/2",
+      "parameter_count": 0,
+      "instruction_count": 5,
+      "constant_count": 0,
+      "constants": [],
+      "byte_offsets": {
+        "prototype_start": 65663,
+        "prototype_end": 65721
+      },
+      "instructions": [
+        {
+          "slot": 1,
+          "opcode": 110,
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "mode": 0,
+          "flags": 0
+        },
+        {
+          "slot": 2,
+          "opcode": 330,
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "mode": 0,
+          "flags": 0
+        },
+        {
+          "slot": 3,
+          "opcode": 127,
+          "A": 0,
+          "B": 1,
+          "C": 0,
+          "mode": 0,
+          "flags": 0
+        },
+        {
+          "slot": 4,
+          "opcode": 123,
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "mode": 0,
+          "flags": 0
+        },
+        {
+          "slot": 5,
+          "opcode": 205,
+          "A": 0,
+          "B": 0,
+          "C": 0,
+          "mode": 0,
+          "flags": 0
+        }
+      ]
+    }
+  ],
+  "reconstruction": {
+    "root/50/1": "槽1 Opcode110写N[0]=true；槽2 Opcode162写H[0]=N[0]；槽3 Opcode324读取H[1]到N[0]；槽4 Opcode128无参调用N[0]()；槽5 Opcode339结束。此回调绑定stackButton，写共享模式状态true并调用颜色同步。",
+    "root/50/2": "槽1 Opcode110写N[0]=false；槽2 Opcode330写H[0]=N[0]并融合消费槽3 Opcode127读取H[1]到N[0]；槽4 Opcode123无参调用N[0]()；槽5 Opcode205结束。此回调绑定singleButton，写共享模式状态false并调用颜色同步。",
+    "capture_identity": "两个闭包的H[0]均引用父N[20]共享模式状态；H[1]均引用父N[24]颜色同步回调。stackButton和singleButton由父级root/50/4捕获映射确认。",
+    "active_formal_source": "唯一正式版inputNumber用共享capturedUpvalues[5]保存该状态；singleButton点击写false，stackButton点击写true，随后调用refreshModeColor，行为与原始两闭包一致。"
+  }
+}
