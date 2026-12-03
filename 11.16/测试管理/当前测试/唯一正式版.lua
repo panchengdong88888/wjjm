@@ -621,11 +621,13 @@ local function GetPlayerMapPosition(arg1)
 end
 
 
--- 11.16 root/2/0：13条物理指令；参数1；upvalue H[0]。
--- Opcode 146/324/386装载ipairs与捕获表并建立迭代器；
--- Opcode 250推进ipairs循环；Opcode 294比较参数与当前元素；
--- 命中返回true，迭代结束返回false。
--- 父级root/2的H[0]具体业务变量名尚未从父级闭包创建点确认。
+-- 11.16 root/2/0：13个物理槽，1个显式参数、1项upvalue、0个子原型；本节已完成13/13槽静态核验。
+-- 槽1–3建立ipairs(H[0])迭代器；槽4跳至首次迭代推进槽9。
+-- 槽5比较唯一参数N[0]与当前元素N[5]；相等时跳过槽6回边，槽7装入true并由槽8返回。
+-- 不相等时槽6回跳到槽9继续取下一项；槽9 Opcode250接收迭代器两个返回值，首返回值nil则跳过槽10并进入false返回路径。
+-- 槽11装入false，槽12返回false；槽13位于return之后，不可达。
+-- 父级root/2槽111创建本闭包，槽112将父级N[7]捕获为H[0]；该表是槽68–102建立的35项完整名称表exactNames。父级仅在mode==2时调用本闭包(item.Name)，并对结果取反。
+-- 唯一正式版的DiuItems主体用通用containsExact(exactNames, item.Name)内联同一ipairs+精确相等扫描，同时复用于3项specialNames；不直接实例化本工厂，但行为与原闭包一致。
 local function make_helper_root_2_0(capturedList)
     return function(value)
         for _, item in ipairs(capturedList) do
