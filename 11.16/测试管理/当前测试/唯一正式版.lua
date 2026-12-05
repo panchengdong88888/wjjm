@@ -7397,6 +7397,34 @@ local function doInit_PlainButtons()
             infoStatusTxt,
             isOnline and "#00ff00" or "#ff0000"
         )
+
+        -- 主界面属性栏已就绪，说明本次启动已走到游戏主界面。
+        -- 对模块启动期间遗留的旧DISCONNECT状态做一次延迟校准；
+        -- 校准窗口内若再次收到DISCONNECT，则以断线事件为准，不强制改成在线。
+        local sessionDebug = MainLeftBottom.sessionEventDebug
+        if sessionDebug then
+            sessionDebug.initialSync = sessionDebug.initialSync or {}
+            local disconnectHitsAtReady =
+                (sessionDebug.hits and sessionDebug.hits.DISCONNECT) or 0
+
+            sessionDebug.initialSync.scheduled = true
+            sessionDebug.initialSync.disconnectHitsAtReady = disconnectHitsAtReady
+
+            SL:ScheduleOnce(function()
+                local latestHits =
+                    (sessionDebug.hits and sessionDebug.hits.DISCONNECT) or 0
+
+                if latestHits == disconnectHitsAtReady then
+                    SetMainLeftBottomSessionOnline_11_16(
+                        true,
+                        "MAIN_PROPERTY_READY_SYNC"
+                    )
+                    sessionDebug.initialSync.result = "online"
+                else
+                    sessionDebug.initialSync.result = "skipped_disconnect_during_sync"
+                end
+            end, 0.8)
+        end
     end
 
     local mainProperty = MainProperty
