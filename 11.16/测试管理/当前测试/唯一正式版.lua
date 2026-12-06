@@ -7769,7 +7769,11 @@ local function UpdateGoldWarning_11_16(panelState, goldWarningBg)
     -- 普通金币和ITEM_COUNT索引3都低于10万，且isHidden=true（主界面实际可见）才显示。
     local boundGold = tonumber(SL:GetMetaValue("ITEM_COUNT", 3)) or 0
     local panelVisible = panelState ~= nil and panelState.isHidden == true
-    local shouldShow = gold < 100000
+    -- 新区角色出生地图“等待区”不显示金币不足预警；
+    -- 离开等待区后，继续按普通金币、绑定金币及主界面可见状态判断。
+    local isWaitingArea = GetMapName() == "等待区"
+    local shouldShow = not isWaitingArea
+        and gold < 100000
         and boundGold < 100000
         and panelVisible
 
