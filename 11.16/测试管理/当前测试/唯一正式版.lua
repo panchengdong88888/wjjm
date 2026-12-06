@@ -7246,8 +7246,10 @@ local function doInit_PlainButtons()
     -- 当前主界面统一使用本段已取得的uiParent；原始Attach_UITop实参差异保留在历史记录中。
     local screenW = MainLeftBottom.a.screenW
     local screenH = MainLeftBottom.a.screenH
-    local goldWarnX = (screenW - 460) / 2
-    local goldWarnY = (screenH - 220) / 2
+    -- 将金币不足提示放到屏幕左上角，距左侧和顶部各留20像素。
+    -- 面板尺寸220×220，使用中心锚点，因此中心坐标为(130, screenH-130)。
+    local goldWarnX = 130
+    local goldWarnY = screenH - 130
     local goldWarnBg = GUI:Layout_Create(
         uiParent,
         "goldWarnBg",
@@ -7258,6 +7260,7 @@ local function doInit_PlainButtons()
         true
     )
     if goldWarnBg then
+        GUI:setAnchorPoint(goldWarnBg, 0.5, 0.5)
         GUI:Layout_setBackGroundColorType(goldWarnBg, 1)
         GUI:Layout_setBackGroundColor(goldWarnBg, "#000000")
         GUI:Layout_setBackGroundColorOpacity(goldWarnBg, 200)
